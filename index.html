@@ -219,11 +219,11 @@
     </div>
 
     <!-- ==================== HERO SECTION: GEDUNG GRHA TANOTO / AUDITORIUM UBHARA JAYA ==================== -->
-    <section id="beranda" class="relative min-h-[90vh] sm:min-h-[85vh] flex items-center justify-center text-white pt-28 pb-16 px-4 sm:px-6 overflow-hidden bg-ubhara-dark">
+    <section id="beranda" class="relative min-h-[640px] sm:min-h-[680px] flex items-center justify-center text-white pt-28 pb-16 px-4 sm:px-6 overflow-hidden bg-ubhara-dark">
         <!-- Architectural SVG Illustration + Photo Layer of Gedung Grha Tanoto Auditorium Ubhara Jaya -->
-        <div class="absolute inset-0 z-0 overflow-hidden">
+        <div class="absolute inset-0 z-0 overflow-hidden flex items-center justify-center">
             <!-- Custom Architectural Illustration of Gedung Grha Tanoto / Auditorium Ubhara Jaya (Matching Fasilitas-Auditorium.jpg) -->
-            <svg class="w-full h-full object-cover opacity-35" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <svg class="w-full h-full max-w-6xl object-contain opacity-30" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <defs>
                     <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="#0B532E"/>
@@ -1262,6 +1262,8 @@
         let currentRole = 'Praktikan';
         let audioEnabled = true;
         let audioCtx = null;
+        let activeOscillator = null;
+        let sirenLoopTimer = null;
 
         // Actuator States
         let fanActive = false;
@@ -1516,10 +1518,20 @@
             const totalScore = severity * prob;
             renderChemicalResult(matched, level, severity, prob, totalScore, extraNote);
 
-            // Update Stats & Log
-            if (level === 'AMAN') statsCount.safe++;
-            else if (level === 'WASPADA') statsCount.warn++;
-            else statsCount.danger++;
+            // Update Stats, Actuators & Long Siren Sound
+            if (level === 'AMAN') {
+                statsCount.safe++;
+            } else if (level === 'WASPADA') {
+                statsCount.warn++;
+                setActuatorState('siren', true);
+                setActuatorState('fan', true);
+                playSirenSound(4.0);
+            } else {
+                statsCount.danger++;
+                setActuatorState('siren', true);
+                setActuatorState('fan', true);
+                playSirenSound(6.0);
+            }
             updateDonutChart();
 
             addAuditLog(currentRole, `Evaluasi Bahan: ${c1} + ${c2} [${proc}] (${matched.id})`, level);
@@ -1705,7 +1717,7 @@
         function triggerEmergencyActuators(gas, temp) {
             setActuatorState('fan', true);
             setActuatorState('siren', true);
-            playSirenSound();
+            playSirenSound(5.0);
 
             const navBadge = document.getElementById('nav-system-badge');
             navBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white animate-pulse';
@@ -1763,12 +1775,17 @@
                 addAuditLog(currentRole, `Manual Override Exhaust Fan -> ${fanActive ? 'ON' : 'OFF'}`, 'WASPADA');
             } else {
                 setActuatorState('siren', !sirenActive);
-                if (sirenActive) playSirenSound();
+                if (sirenActive) {
+                    playSirenSound(4.0);
+                } else {
+                    stopSirenSound();
+                }
                 addAuditLog(currentRole, `Manual Override Sirine -> ${sirenActive ? 'ON' : 'OFF'}`, 'WASPADA');
             }
         }
 
         function resetAllActuators() {
+            stopSirenSound();
             if (simulationTimer) clearInterval(simulationTimer);
             if (smoothingInterval) clearInterval(smoothingInterval);
             smoothingInterval = null;
@@ -1821,7 +1838,21 @@
             }
         }
 
-        // Web Audio API Siren Synthesizer
+        // Web Audio API Siren Synthesizer (Long Duration Support)
+        function stopSirenSound() {
+            if (sirenLoopTimer) {
+                clearInterval(sirenLoopTimer);
+                sirenLoopTimer = null;
+            }
+            if (activeOscillator) {
+                try {
+                    activeOscillator.stop();
+                    activeOscillator.disconnect();
+                } catch (e) {}
+                activeOscillator = null;
+            }
+        }
+
         function toggleAudioAlarm() {
             audioEnabled = !audioEnabled;
             const icon = document.getElementById('audio-icon');
@@ -1832,25 +1863,45 @@
             } else {
                 icon.className = 'fa-solid fa-volume-xmark text-slate-400';
                 label.textContent = 'Suara Sirine: Senyap';
+                stopSirenSound();
             }
         }
 
-        function playSirenSound() {
+        function playSirenSound(durationSeconds = 4.0) {
             if (!audioEnabled) return;
+            stopSirenSound();
+
             try {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(520, audioCtx.currentTime);
-                osc.frequency.linearRampToValueAtTime(880, audioCtx.currentTime + 0.45);
-                osc.frequency.linearRampToValueAtTime(520, audioCtx.currentTime + 0.9);
-                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.95);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+
+                const now = audioCtx.currentTime;
+                osc.frequency.setValueAtTime(520, now);
+
+                const cycles = Math.ceil(durationSeconds);
+                for (let i = 0; i < cycles; i++) {
+                    osc.frequency.linearRampToValueAtTime(920, now + i + 0.5);
+                    osc.frequency.linearRampToValueAtTime(520, now + i + 1.0);
+                }
+
+                gain.gain.setValueAtTime(0.1, now + durationSeconds - 0.15);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + durationSeconds);
+
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.95);
+
+                activeOscillator = osc;
+                osc.start(now);
+                osc.stop(now + durationSeconds);
+
+                osc.onended = () => {
+                    activeOscillator = null;
+                };
             } catch (e) {}
         }
 
