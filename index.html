@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SI-K3LAB | Smart Safety & Emergency Response Assistant — UBHARA JAYA</title>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js for Donut Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        ubhara: {
+                            dark: '#072E1A',      // Hijau Gelap Footer / Drawer Ubhara Jaya
+                            forest: '#0B532E',    // Hijau Kampus Pekat
+                            green: '#0B6E3B',     // Hijau Utama Grha Tanoto
+                            emerald: '#138A4B',   // Hijau Cerah Aksen
+                            orange: '#E86C1A',    // Oranye Hangat Lambang Ubhara Jaya
+                            orangeLight: '#F37021',
+                            gold: '#F5B800',      // Kuning Emas Bintang & Obor
+                            surface: '#F6FAF7'    // Latar Putih Kehijauan Lembut
+                        }
+                    },
+                    boxShadow: {
+                        'pill': '0 10px 30px -5px rgba(7, 46, 26, 0.16), 0 4px 12px -2px rgba(7, 46, 26, 0.08)',
+                        'card': '0 12px 32px -4px rgba(11, 110, 59, 0.08), 0 2px 6px -1px rgba(11, 110, 59, 0.04)',
+                        'card-hover': '0 20px 40px -8px rgba(11, 110, 59, 0.16)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Animations & Utility Styling */
+        @keyframes spin-fan {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .fan-spinning {
+            animation: spin-fan 0.65s linear infinite;
+        }
+        @keyframes siren-flash {
+            0%, 100% { background-color: #EF4444; box-shadow: 0 0 22px rgba(239, 68, 68, 0.85); transform: scale(1.04); }
+            50% { background-color: #991B1B; box-shadow: 0 0 6px rgba(239, 68, 68, 0.35); transform: scale(0.97); }
+        }
+        .siren-active {
+            animation: siren-flash 0.55s ease-in-out infinite;
+        }
+        /* Hide scrollbar for clean mobile carousel */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Range Slider Custom Styling (Ubhara Green) */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 9999px;
+            background: #0B6E3B;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(7, 46, 26, 0.4);
+            cursor: pointer;
+            margin-top: -8px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #D1E5D9;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-ubhara-surface text-slate-800 antialiased selection:bg-ubhara-green selection:text-white overflow-x-hidden">
+
+    <!-- ==================== FLOATING PILL NAVBAR (Identitas UBHARA JAYA) ==================== -->
+    <header class="fixed top-4 left-0 right-0 z-40 px-3 sm:px-6 flex justify-center pointer-events-none">
+        <nav class="pointer-events-auto w-full max-w-5xl bg-white/95 backdrop-blur-md border border-emerald-900/15 rounded-full shadow-pill px-4 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between transition-all duration-300">
+            <!-- Left: Emblem Ubhara Jaya SVG + Divider + Title -->
+            <a href="#beranda" class="flex items-center gap-2.5 sm:gap-3.5 group">
+                <!-- SVG Lambang Perisai Universitas Bhayangkara Jakarta Raya (Hijau - Oranye - Obor - 3 Bintang) -->
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-emerald-50 border border-emerald-200/80 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                    <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Lambang Universitas Bhayangkara Jakarta Raya">
+                        <!-- Perisai Luar Hijau -->
+                        <path d="M32 4L56 17V35C56 49 32 60 32 60C32 60 8 49 8 35V17L32 4Z" fill="#0B6E3B" stroke="#072E1A" stroke-width="2.2"/>
+                        <!-- Perisai Dalam Oranye Hangat -->
+                        <path d="M32 9.5L50.5 19.8V34.2C50.5 45.2 32 54.5 32 54.5C32 54.5 13.5 45.2 13.5 34.2V19.8L32 9.5Z" fill="#E86C1A"/>
+                        <!-- Tiga Bintang Kuning Emas -->
+                        <polygon points="32,13.5 33.4,16.5 36.7,16.9 34.3,19.1 34.9,22.3 32,20.7 29.1,22.3 29.7,19.1 27.3,16.9 30.6,16.5" fill="#F5B800"/>
+                        <polygon points="23.5,18.5 24.5,20.7 26.9,21 25.1,22.6 25.6,24.9 23.5,23.8 21.4,24.9 21.9,22.6 20.1,21 22.5,20.7" fill="#F5B800"/>
+                        <polygon points="40.5,18.5 41.5,20.7 43.9,21 42.1,22.6 42.6,24.9 40.5,23.8 38.4,24.9 38.9,22.6 37.1,21 39.5,20.7" fill="#F5B800"/>
+                        <!-- Obor Menyala di Tengah -->
+                        <path d="M32 23.5C34.5 27 36 29.8 34.3 33.5C33.5 35.1 32 36 32 36C32 36 30.5 35.1 29.7 33.5C28 29.8 29.5 27 32 23.5Z" fill="#F5B800"/>
+                        <rect x="28.5" y="36" width="7" height="2.6" rx="1" fill="#FFFFFF"/>
+                        <path d="M30 38.6H34L33.2 46H30.8L30 38.6Z" fill="#FFFFFF"/>
+                        <!-- Padi & Kapas Simbolik -->
+                        <path d="M21 27C18.5 32 19.5 39 25 43" stroke="#F5B800" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 2.5"/>
+                        <path d="M43 27C45.5 32 44.5 39 39 43" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 2.5"/>
+                        <!-- Pita Bawah -->
+                        <rect x="20" y="45.5" width="24" height="4.2" rx="2" fill="#FFFFFF"/>
+                    </svg>
+                </div>
+                <div class="h-7 w-[1.5px] bg-slate-300"></div>
+                <div class="leading-tight">
+                    <span class="block font-display font-extrabold text-ubhara-dark text-sm sm:text-base tracking-tight">SI-K3LAB <span class="text-ubhara-orange">|</span> UBHARA JAYA</span>
+                    <span class="block text-[10px] sm:text-xs font-medium text-slate-500">Smart Safety & Emergency Assistant</span>
+                </div>
+            </a>
+
+            <!-- Center: Desktop Quick Navigation -->
+            <div class="hidden lg:flex items-center gap-5 text-xs xl:text-sm font-semibold text-ubhara-dark">
+                <a href="#layanan" class="hover:text-ubhara-green transition">Layanan</a>
+                <a href="#expert-system" class="hover:text-ubhara-green transition">Evaluasi Bahan</a>
+                <a href="#iot-monitor" class="hover:text-ubhara-green transition">Sensor IoT</a>
+                <a href="#first-aid" class="hover:text-ubhara-green transition">First-Aid</a>
+                <a href="#audit-stats" class="hover:text-ubhara-green transition">Audit Log</a>
+            </div>
+
+            <!-- Right: Status Badge + Compact RBAC + Hamburger Button (=) -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="nav-system-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-ubhara-green border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-ubhara-emerald animate-pulse"></span>
+                    Sistem Siaga
+                </span>
+                <!-- Compact Role Pill on Desktop -->
+                <span id="nav-role-pill" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-50 text-ubhara-orange border border-orange-200">
+                    <i class="fa-solid fa-user-tag"></i> Praktikan
+                </span>
+                <!-- Double-line Hamburger (=) -->
+                <button id="open-drawer-btn" aria-label="Buka Menu Navigasi" class="p-2 rounded-full hover:bg-emerald-50 active:scale-95 transition flex flex-col justify-center items-center gap-1.5 w-10 h-10 sm:w-11 sm:h-11">
+                    <span class="w-6 h-[2.5px] bg-ubhara-dark rounded-full block"></span>
+                    <span class="w-6 h-[2.5px] bg-ubhara-green rounded-full block"></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== FULL-SCREEN DARK GREEN DRAWER MENU (UBHARA JAYA) ==================== -->
+    <div id="nav-drawer" class="fixed inset-0 z-50 bg-ubhara-dark text-white transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-between p-6 sm:p-10 overflow-y-auto">
+        <div>
+            <!-- Top Close Bar -->
+            <div class="max-w-4xl mx-auto flex items-center justify-between pt-2 pb-7 border-b border-white/15">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-ubhara-green/40 border border-emerald-400/30 flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved text-ubhara-gold text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="font-display font-extrabold text-lg leading-none">SI-K3LAB UBHARA JAYA</p>
+                        <p class="text-xs text-emerald-200 mt-1">Fakultas Ilmu Komputer • Prodi Informatika</p>
+                    </div>
+                </div>
+                <button id="close-drawer-btn" aria-label="Tutup Menu" class="w-11 h-11 rounded-full bg-white/10 hover:bg-ubhara-orange text-white flex items-center justify-center text-xl transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Main Drawer Links -->
+            <div class="max-w-4xl mx-auto mt-7 space-y-1.5">
+                <a href="#beranda" class="drawer-link flex items-center justify-between py-4 px-4 rounded-2xl hover:bg-white/10 transition text-lg sm:text-2xl font-display font-semibold">
+                    <span>Beranda Kampus</span>
+                    <i class="fa-solid fa-arrow-right text-sm text-ubhara-gold"></i>
+                </a>
+                <a href="#layanan" class="drawer-link flex items-center justify-between py-4 px-4 rounded-2xl hover:bg-white/10 transition text-lg sm:text-2xl font-display font-semibold">
+                    <span>Layanan Terpadu K3 Lab</span>
+                    <i class="fa-solid fa-chevron-right text-sm text-emerald-300"></i>
+                </a>
+                <a href="#expert-system" class="drawer-link flex items-center justify-between py-4 px-4 rounded-2xl hover:bg-white/10 transition text-lg sm:text-2xl font-display font-semibold">
+                    <span>Evaluasi Bahan (Expert System)</span>
+                    <i class="fa-solid fa-flask-vial text-sm text-ubhara-orangeLight"></i>
+                </a>
+                <a href="#iot-monitor" class="drawer-link flex items-center justify-between py-4 px-4 rounded-2xl hover:bg-white/10 transition text-lg sm:text-2xl font-display font-semibold">
+                    <span>Pemantauan Sensor IoT & Aktuator</span>
+                    <i class="fa-solid fa-microchip text-sm text-emerald-300"></i>
+                </a>
+                <a href="#first-aid" class="drawer-link flex items-center justify-between py-4 px-4 rounded-2xl hover:bg-white/10 transition text-lg sm:text-2xl font-display font-semibold">
+                    <span>Protokol First-Aid & Evakuasi</span>
+                    <i class="fa-solid fa-kit-medical text-sm text-red-400"></i>
+                </a>
+                <a href="#audit-stats" class="drawer-link flex items-center justify-between py-4 px-4 rounded-2xl hover:bg-white/10 transition text-lg sm:text-2xl font-display font-semibold">
+                    <span>Statistik Kepatuhan & Audit Log</span>
+                    <i class="fa-solid fa-clipboard-check text-sm text-ubhara-gold"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Bottom Info in Drawer -->
+        <div class="max-w-4xl mx-auto w-full pt-7 mt-7 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-emerald-100">
+            <div>
+                <p class="font-bold text-white">Universitas Bhayangkara Jakarta Raya</p>
+                <p class="text-xs text-emerald-200/80 mt-0.5">Aldina (202410715193) & Syauki Fakhri Abdillah (202410715190) • Dosen: Ratna Salkiawati</p>
+            </div>
+            <button onclick="openEmergencyModal()" class="px-6 py-3.5 rounded-full bg-ubhara-orange hover:bg-red-600 text-white font-bold text-center shadow-lg transition">
+                <i class="fa-solid fa-phone-volume mr-2"></i>Protokol Darurat K3
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== HERO SECTION: GEDUNG GRHA TANOTO / AUDITORIUM UBHARA JAYA ==================== -->
+    <section id="beranda" class="relative min-h-[90vh] sm:min-h-[85vh] flex items-center justify-center text-white pt-28 pb-16 px-4 sm:px-6 overflow-hidden bg-ubhara-dark">
+        <!-- Architectural SVG Illustration + Photo Layer of Gedung Grha Tanoto Auditorium Ubhara Jaya -->
+        <div class="absolute inset-0 z-0 overflow-hidden">
+            <!-- Custom Architectural Illustration of Gedung Grha Tanoto / Auditorium Ubhara Jaya (Matching Fasilitas-Auditorium.jpg) -->
+            <svg class="w-full h-full object-cover opacity-35" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#0B532E"/>
+                        <stop offset="100%" stop-color="#072E1A"/>
+                    </linearGradient>
+                    <linearGradient id="roofGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#6B442A"/>
+                        <stop offset="100%" stop-color="#4A2E1B"/>
+                    </linearGradient>
+                    <linearGradient id="glassGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#3B6E52"/>
+                        <stop offset="50%" stop-color="#1E3F2D"/>
+                        <stop offset="100%" stop-color="#142C1F"/>
+                    </linearGradient>
+                </defs>
+                <rect width="1440" height="820" fill="url(#skyGrad)"/>
+
+                <!-- Asphalt Driveway & Black-White Curb (Left & Bottom) -->
+                <path d="M0 640 L1440 600 L1440 820 L0 820 Z" fill="#1E2923"/>
+                <path d="M180 650 Q550 610 920 690 L1180 820 L140 820 Z" fill="#2A3830"/>
+                <!-- Striped Curb -->
+                <path d="M210 660 Q540 622 880 695" stroke="#E2E8F0" stroke-width="8" stroke-dasharray="22 22"/>
+
+                <!-- Main Building: Grha Tanoto Auditorium Ubhara Jaya -->
+                <g transform="translate(210, 120)">
+                    <!-- Limasan / Hip Roof (Atap Cokelat Khas Grha Tanoto) -->
+                    <polygon points="480,10 120,165 440,210 920,165" fill="url(#roofGrad)" stroke="#3A2314" stroke-width="3"/>
+                    <polygon points="480,10 440,210 920,165" fill="#5A3821"/>
+                    <!-- Roof Fascia / Lisplang Krem -->
+                    <polygon points="110,165 440,212 440,235 110,188" fill="#D6C7B2"/>
+                    <polygon points="440,212 930,165 930,188 440,235" fill="#C4B299"/>
+
+                    <!-- Left Wing Wall ("Grha Tanoto" Signature Green Panel) -->
+                    <polygon points="130,190 440,235 440,510 130,455" fill="#E8E4D9"/>
+                    <!-- Iconic Green Vertical Banner Wall -->
+                    <polygon points="275,212 425,233 425,495 275,470" fill="#0E8A49"/>
+                    <text x="292" y="275" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="22" transform="skewY(8)">Grha Tanoto</text>
+
+                    <!-- Left Wing Recessed Columns & Windows -->
+                    <polygon points="150,215 180,220 180,445 150,440" fill="#1C3527"/>
+                    <polygon points="205,223 235,228 235,452 205,447" fill="#1C3527"/>
+
+                    <!-- Right Front Facade (Large Curtain Glass Auditorium) -->
+                    <polygon points="440,235 910,190 910,480 440,510" fill="#DFD9CE"/>
+                    <!-- 3-Bay Tall Glass Curtain Wall -->
+                    <polygon points="465,245 885,205 885,465 465,495" fill="url(#glassGrad)"/>
+                    <!-- Curtain Wall Mullions (Grid Kaca) -->
+                    <line x1="605" y1="232" x2="605" y2="485" stroke="#D6C7B2" stroke-width="10"/>
+                    <line x1="745" y1="218" x2="745" y2="475" stroke="#D6C7B2" stroke-width="10"/>
+                    <line x1="465" y1="325" x2="885" y2="292" stroke="#D6C7B2" stroke-width="8"/>
+                    <line x1="465" y1="405" x2="885" y2="378" stroke="#D6C7B2" stroke-width="8"/>
+
+                    <!-- Emblem & Text "AUDITORIUM UBHARA JAYA" on Center Glass -->
+                    <circle cx="675" cy="272" r="18" fill="#0B6E3B" stroke="#F5B800" stroke-width="2.5"/>
+                    <circle cx="675" cy="272" r="11" fill="#E86C1A"/>
+                    <text x="615" y="346" fill="#E2E8F0" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="11" letter-spacing="1.5">AUDITORIUM UBHARA JAYA</text>
+
+                    <!-- Iconic Bright Green Canopy Porch (Kanopi Hijau Terang Grha Tanoto) -->
+                    <polygon points="620,415 950,390 1015,425 710,455" fill="#13A858"/>
+                    <polygon points="620,415 710,455 710,472 620,432" fill="#0B6E3B"/>
+                    <polygon points="710,455 1015,425 1015,442 710,472" fill="#0E8A49"/>
+                    <!-- Canopy Support Pillars -->
+                    <rect x="720" y="468" width="14" height="95" fill="#0E8A49"/>
+                    <rect x="985" y="438" width="14" height="92" fill="#0E8A49"/>
+                </g>
+
+                <!-- Lush Campus Trees Framing Left & Right -->
+                <circle cx="240" cy="540" r="95" fill="#0A4B28"/>
+                <circle cx="310" cy="510" r="80" fill="#0E6637"/>
+                <circle cx="190" cy="600" r="85" fill="#083B1F"/>
+                <circle cx="1190" cy="545" r="75" fill="#0A4B28"/>
+            </svg>
+
+            <!-- Rich Ubhara Jaya Emerald-Dark Gradient Overlay for High Text Readability -->
+            <div class="absolute inset-0 bg-gradient-to-b from-ubhara-dark/88 via-ubhara-forest/80 to-ubhara-dark/95"></div>
+            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#F5B800 1px, transparent 1px); background-size: 32px 32px;"></div>
+        </div>
+
+        <div class="relative z-10 max-w-4xl mx-auto text-center">
+            <!-- Institutional Subtitle Pill -->
+            <div class="inline-flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs font-bold tracking-[0.14em] uppercase text-emerald-100 bg-white/10 backdrop-blur-md border border-white/20 px-4 py-2 rounded-full mb-6 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-ubhara-gold"></span>
+                <span>FAKULTAS ILMU KOMPUTER • PRODI INFORMATIKA — UNIVERSITAS BHAYANGKARA JAKARTA RAYA</span>
+            </div>
+
+            <!-- Main Hero Heading -->
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-tight mb-5">
+                SI-K3LAB <span class="text-ubhara-gold">UBHARA JAYA</span>
+            </h1>
+
+            <!-- Campus Motto -->
+            <p class="text-base sm:text-xl text-emerald-50/95 max-w-2xl mx-auto leading-relaxed font-normal mb-9">
+                “Smart Safety &amp; Emergency Response Assistant untuk Laboratorium Kampus yang Sehat dan Selamat.”
+                <span class="inline-block mt-1 sm:mt-0 font-bold text-ubhara-gold">#ZeroAccident</span>
+            </p>
+
+            <!-- Dual Pill CTA Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md sm:max-w-none mx-auto">
+                <a href="#expert-system" class="w-full sm:w-auto px-8 py-4 rounded-full bg-ubhara-green hover:bg-ubhara-emerald text-white font-bold text-base shadow-lg border border-emerald-400/30 transition transform hover:-translate-y-0.5 text-center flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-shield-virus text-ubhara-gold"></i>
+                    <span>Evaluasi &amp; Monitoring</span>
+                </a>
+                <button onclick="openEmergencyModal()" class="w-full sm:w-auto px-8 py-4 rounded-full bg-ubhara-orange hover:bg-ubhara-orangeLight text-white font-bold text-base shadow-lg border border-orange-300/30 transition transform hover:-translate-y-0.5 text-center flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Protokol Darurat</span>
+                </button>
+            </div>
+
+            <!-- Landmark Caption & Scroll Indicator -->
+            <div class="mt-12 flex flex-col items-center justify-center">
+                <span class="text-[11px] font-medium text-emerald-200/80 mb-3 bg-ubhara-dark/60 px-3.5 py-1 rounded-full border border-white/10">
+                    <i class="fa-solid fa-building-columns text-ubhara-gold mr-1.5"></i>Lingkungan Kampus II Bekasi • Gedung Grha Tanoto Ubhara Jaya
+                </span>
+                <a href="#layanan" aria-label="Scroll ke bawah" class="w-7 h-11 rounded-full border-2 border-white/50 flex items-start justify-center p-1.5 hover:border-ubhara-gold transition">
+                    <span class="w-1.5 h-2.5 bg-ubhara-gold rounded-full animate-bounce"></span>
+                </a>
+                <span class="text-[10px] tracking-[0.2em] uppercase mt-1.5 text-emerald-200/75">Scroll</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== RBAC ROLE SWITCHER BAR (Governance Proposal Sec. 3.1) ==================== -->
+    <section class="relative z-20 -mt-7 px-4 sm:px-6">
+        <div class="max-w-5xl mx-auto bg-white rounded-3xl sm:rounded-full shadow-card border border-emerald-900/10 p-3.5 sm:px-6 sm:py-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 text-center sm:text-left">
+                <div class="w-10 h-10 rounded-full bg-ubhara-green text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <i class="fa-solid fa-user-shield text-sm"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-ubhara-orange">Kontrol Akses Berbasis Peran (RBAC Policy)</p>
+                    <p id="role-desc" class="text-xs sm:text-sm font-semibold text-ubhara-dark">Peran Aktif: Praktikan (Simulasi Bahan &amp; Pemantauan Sensor)</p>
+                </div>
+            </div>
+
+            <!-- Role Selector Pills -->
+            <div class="flex items-center bg-emerald-50/90 border border-emerald-200/70 p-1 rounded-full w-full md:w-auto justify-between md:justify-start">
+                <button onclick="switchRole('Praktikan')" id="btn-role-Praktikan" class="role-btn flex-1 md:flex-initial px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-ubhara-green text-white shadow transition">
+                    Praktikan
+                </button>
+                <button onclick="switchRole('Laboran')" id="btn-role-Laboran" class="role-btn flex-1 md:flex-initial px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:text-ubhara-dark transition">
+                    Laboran
+                </button>
+                <button onclick="switchRole('Admin')" id="btn-role-Admin" class="role-btn flex-1 md:flex-initial px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:text-ubhara-dark transition">
+                    Admin Sistem
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION LAYANAN UTAMA (Carousel Mobile < > & Grid Desktop) ==================== -->
+    <section id="layanan" class="py-16 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <p class="text-xs sm:text-sm font-bold tracking-[0.18em] uppercase text-ubhara-orange mb-2">SI-K3LAB UBHARA JAYA</p>
+            <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-ubhara-dark tracking-tight mb-3">LAYANAN TERPADU K3 LAB</h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Solusi keselamatan dan kesehatan kerja laboratorium berbasis <strong>Expert System deterministik</strong> (tanpa halusinasi LLM) dan pemantauan sensor IoT real-time.
+            </p>
+        </div>
+
+        <!-- Cards Container with Mobile Carousel Arrows (< >) -->
+        <div class="relative">
+            <!-- Left Arrow Button (<) -->
+            <button onclick="scrollServices(-1)" aria-label="Layanan Sebelumnya" class="md:hidden absolute -left-2 top-1/3 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white shadow-lg border border-emerald-200 text-ubhara-green flex items-center justify-center active:scale-95">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <div id="services-carousel" class="flex md:grid md:grid-cols-3 gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-4">
+                <!-- Service Card 1 -->
+                <div class="min-w-[85%] sm:min-w-[60%] md:min-w-0 snap-center bg-white rounded-3xl shadow-card hover:shadow-card-hover border border-emerald-900/10 overflow-hidden transition duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-48 bg-ubhara-dark overflow-hidden flex items-center justify-center p-6">
+                            <!-- Custom Vector Illustration: Chemical Flasks & MSDS Shield -->
+                            <div class="absolute inset-0 bg-gradient-to-br from-ubhara-green via-ubhara-forest to-ubhara-dark opacity-95"></div>
+                            <svg class="relative z-10 w-28 h-28 group-hover:scale-105 transition duration-500" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="60" cy="60" r="48" fill="#FFFFFF" fill-opacity="0.08"/>
+                                <path d="M44 26H56M47 26V42L33 72C31.5 75.5 34 79.5 37.8 79.5H62.2C66 79.5 68.5 75.5 67 72L53 42V26" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M36.5 65H63.5L67 72C68.5 75.5 66 79.5 62.2 79.5H37.8C34 79.5 31.5 75.5 33 72L36.5 65Z" fill="#E86C1A"/>
+                                <path d="M78 44L94 51V64C94 75 78 83 78 83C78 83 62 75 62 64V51L78 44Z" fill="#138A4B" stroke="#F5B800" stroke-width="3"/>
+                                <path d="M72 63.5L76 67.5L85 58.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span class="absolute top-4 left-4 z-10 bg-white/95 text-ubhara-dark text-xs font-bold px-3 py-1 rounded-full shadow">
+                                <i class="fa-solid fa-flask-vial text-ubhara-orange mr-1.5"></i>Forward Chaining
+                            </span>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="font-display font-bold text-xl text-ubhara-dark mb-2">Evaluasi Reaktivitas Bahan Kimia (MSDS/GHS)</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Mesin penalaran deterministik untuk mendeteksi bahaya pencampuran reagen, skor Risk Matrix, dan menerapkan aturan RB-01 secara ketat.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6 pt-3 border-t border-slate-100">
+                        <a href="#expert-system" class="inline-flex items-center justify-between w-full text-sm font-bold text-ubhara-green group-hover:text-ubhara-orange transition">
+                            <span>Buka Modul Evaluasi</span>
+                            <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Service Card 2 -->
+                <div class="min-w-[85%] sm:min-w-[60%] md:min-w-0 snap-center bg-white rounded-3xl shadow-card hover:shadow-card-hover border border-emerald-900/10 overflow-hidden transition duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-48 bg-ubhara-dark overflow-hidden flex items-center justify-center p-6">
+                            <div class="absolute inset-0 bg-gradient-to-br from-ubhara-forest via-ubhara-dark to-emerald-950 opacity-95"></div>
+                            <svg class="relative z-10 w-28 h-28 group-hover:scale-105 transition duration-500" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="60" cy="60" r="48" fill="#FFFFFF" fill-opacity="0.08"/>
+                                <rect x="34" y="34" width="52" height="52" rx="12" fill="#0B6E3B" stroke="#F5B800" stroke-width="3"/>
+                                <circle cx="60" cy="60" r="14" stroke="#FFFFFF" stroke-width="3"/>
+                                <circle cx="60" cy="60" r="5" fill="#E86C1A"/>
+                                <path d="M46 24V34M60 24V34M74 24V34M46 86V96M60 86V96M74 86V96M24 46H34M24 60H34M24 74H34M86 46H96M86 60H96M86 74H96" stroke="#A7F3D0" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                            <span class="absolute top-4 left-4 z-10 bg-white/95 text-ubhara-dark text-xs font-bold px-3 py-1 rounded-full shadow">
+                                <i class="fa-solid fa-microchip text-ubhara-green mr-1.5"></i>ESP32 &amp; MQ-2 IoT
+                            </span>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="font-display font-bold text-xl text-ubhara-dark mb-2">Pemantauan Sensor Gas &amp; Suhu IoT</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Simulasi sensor gas PPM &amp; suhu real-time dengan filter noise 3 detik (RB-03) dan aktuator otomatis Exhaust Fan serta Sirine Darurat.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6 pt-3 border-t border-slate-100">
+                        <a href="#iot-monitor" class="inline-flex items-center justify-between w-full text-sm font-bold text-ubhara-green group-hover:text-ubhara-orange transition">
+                            <span>Pantau Sensor &amp; Aktuator</span>
+                            <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Service Card 3 -->
+                <div class="min-w-[85%] sm:min-w-[60%] md:min-w-0 snap-center bg-white rounded-3xl shadow-card hover:shadow-card-hover border border-emerald-900/10 overflow-hidden transition duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-48 bg-ubhara-dark overflow-hidden flex items-center justify-center p-6">
+                            <div class="absolute inset-0 bg-gradient-to-br from-ubhara-orange via-amber-700 to-ubhara-dark opacity-95"></div>
+                            <svg class="relative z-10 w-28 h-28 group-hover:scale-105 transition duration-500" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="60" cy="60" r="48" fill="#FFFFFF" fill-opacity="0.1"/>
+                                <rect x="28" y="38" width="64" height="48" rx="12" fill="#FFFFFF"/>
+                                <path d="M48 38V32C48 29.8 49.8 28 52 28H68C70.2 28 72 29.8 72 32V38" stroke="#FFFFFF" stroke-width="4"/>
+                                <rect x="56" y="50" width="8" height="24" rx="2" fill="#EF4444"/>
+                                <rect x="48" y="58" width="24" height="8" rx="2" fill="#EF4444"/>
+                            </svg>
+                            <span class="absolute top-4 left-4 z-10 bg-white/95 text-ubhara-dark text-xs font-bold px-3 py-1 rounded-full shadow">
+                                <i class="fa-solid fa-kit-medical text-red-600 mr-1.5"></i>SOP &amp; Evakuasi
+                            </span>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="font-display font-bold text-xl text-ubhara-dark mb-2">Protokol First-Aid &amp; Evakuasi Lab</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Panduan APD wajib, langkah pertolongan pertama medis standar OSHA/MSDS, serta rute titik kumpul evakuasi kampus Ubhara Jaya.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6 pt-3 border-t border-slate-100">
+                        <a href="#first-aid" class="inline-flex items-center justify-between w-full text-sm font-bold text-ubhara-green group-hover:text-ubhara-orange transition">
+                            <span>Lihat Protokol Darurat</span>
+                            <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Arrow Button (>) -->
+            <button onclick="scrollServices(1)" aria-label="Layanan Berikutnya" class="md:hidden absolute -right-2 top-1/3 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white shadow-lg border border-emerald-200 text-ubhara-green flex items-center justify-center active:scale-95">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== MODUL 1: EXPERT SYSTEM & RISK MATRIX EVALUATOR ==================== -->
+    <section id="expert-system" class="py-14 sm:py-16 px-4 sm:px-6 bg-white border-y border-emerald-900/10">
+        <div class="max-w-6xl mx-auto">
+            <!-- Section Header -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ubhara-green bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-full mb-2">
+                        <i class="fa-solid fa-brain"></i> MODUL 01 • EXPERT SYSTEM ENGINE
+                    </span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ubhara-dark">
+                        Evaluasi Keselamatan Bahan Kimia (Pra-Eksperimen)
+                    </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-md">
+                    Penalaran <strong>Forward Chaining</strong> dengan <strong>Controlled Dropdown Guardrail</strong> (Sec. 3.1) dan aturan ketat <strong>RB-01</strong> (kombinasi tak terdaftar wajib dilarang/diwaspadai).
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Left Input Card (5 cols) -->
+                <div class="lg:col-span-5 bg-ubhara-surface rounded-3xl p-6 sm:p-7 border border-emerald-900/15 shadow-card">
+                    <h3 class="font-display font-bold text-lg text-ubhara-dark mb-5 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-ubhara-orange"></i> Parameter Reagen &amp; Prosedur
+                    </h3>
+
+                    <div class="space-y-4">
+                        <!-- Chemical 1 -->
+                        <div>
+                            <label for="chem1" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Bahan Kimia Pertama (Reagen A)
+                            </label>
+                            <select id="chem1" class="w-full bg-white border border-slate-300 rounded-2xl px-4 py-3.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-ubhara-green transition">
+                                <option value="HCl">Asam Klorida (HCl) — Asam Kuat Korosif</option>
+                                <option value="NaOCl">Natrium Hipoklorit / Pemutih (NaOCl) — Oksidator</option>
+                                <option value="H2SO4">Asam Sulfat Pekat (H₂SO₄) — Korosif Kuat</option>
+                                <option value="NaOH">Natrium Hidroksida (NaOH) — Basa Kaustik</option>
+                                <option value="Etanol">Etanol 96% (C₂H₅OH) — Mudah Terbakar</option>
+                                <option value="Aseton">Aseton (CH₃COCH₃) — Pelarut Volatil</option>
+                                <option value="HNO3">Asam Nitrat Pekat (HNO₃) — Oksidator Korosif</option>
+                                <option value="NH4OH">Amonium Hidroksida (NH₄OH) — Uap Toksik</option>
+                                <option value="H2O">Akuades / Air Suling (H₂O) — Netral</option>
+                            </select>
+                        </div>
+
+                        <!-- Chemical 2 -->
+                        <div>
+                            <label for="chem2" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Bahan Kimia Kedua (Reagen B)
+                            </label>
+                            <select id="chem2" class="w-full bg-white border border-slate-300 rounded-2xl px-4 py-3.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-ubhara-green transition">
+                                <option value="NaOCl">Natrium Hipoklorit / Pemutih (NaOCl) — Oksidator</option>
+                                <option value="NaOH">Natrium Hidroksida (NaOH) — Basa Kaustik</option>
+                                <option value="H2SO4">Asam Sulfat Pekat (H₂SO₄) — Korosif Kuat</option>
+                                <option value="HCl">Asam Klorida (HCl) — Asam Kuat Korosif</option>
+                                <option value="NH4OH">Amonium Hidroksida (NH₄OH) — Uap Toksik</option>
+                                <option value="HNO3">Asam Nitrat Pekat (HNO₃) — Oksidator Korosif</option>
+                                <option value="Etanol">Etanol 96% (C₂H₅OH) — Mudah Terbakar</option>
+                                <option value="Aseton">Aseton (CH₃COCH₃) — Pelarut Volatil</option>
+                                <option value="H2O">Akuades / Air Suling (H₂O) — Netral</option>
+                            </select>
+                        </div>
+
+                        <!-- Procedure Type -->
+                        <div>
+                            <label for="proc-type" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Jenis Prosedur Kerja
+                            </label>
+                            <select id="proc-type" class="w-full bg-white border border-slate-300 rounded-2xl px-4 py-3.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-ubhara-green transition">
+                                <option value="pencampuran">Pencampuran Langsung (Meja Praktikum)</option>
+                                <option value="pemanasan">Pemanasan / Refluks (Suhu Tinggi)</option>
+                                <option value="titrasi">Titrasi Terkendali (Lemari Asam)</option>
+                                <option value="penyimpanan">Penyimpanan Dalam Satu Rak</option>
+                            </select>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                            <button onclick="evaluateChemicals()" class="flex-1 bg-ubhara-green hover:bg-ubhara-emerald text-white font-bold py-3.5 px-6 rounded-full shadow-md transition flex items-center justify-center gap-2 active:scale-95">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                                <span>Evaluasi Risiko MSDS</span>
+                            </button>
+                            <button onclick="testUnknownRuleRB01()" class="px-4 py-3.5 rounded-full bg-orange-50 hover:bg-orange-100 text-ubhara-orange border border-orange-200 text-xs font-bold transition" title="Uji Aturan Bisnis RB-01 (Data Tidak Terdaftar)">
+                                Uji RB-01
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Knowledge Base Footer Link -->
+                    <div class="mt-6 pt-4 border-t border-emerald-900/10 flex items-center justify-between text-xs text-slate-500">
+                        <span><i class="fa-solid fa-database text-ubhara-green mr-1"></i> KB: <code class="font-mono text-ubhara-dark">msds_rules.json</code></span>
+                        <button onclick="toggleKBModal()" class="text-ubhara-orange font-bold hover:underline">Lihat Basis Aturan</button>
+                    </div>
+                </div>
+
+                <!-- Right Output Panel (7 cols) -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-card">
+                    <!-- Top Risk Banner -->
+                    <div id="chem-risk-banner" class="rounded-2xl p-5 mb-6 bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all">
+                        <div class="flex items-start gap-4">
+                            <div id="chem-risk-icon" class="w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center text-xl shrink-0 shadow">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span id="chem-risk-badge" class="px-3 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-red-600 text-white">
+                                        BAHAYA KRITIS
+                                    </span>
+                                    <span id="chem-rule-id" class="text-xs font-mono font-semibold text-slate-500">Rule: RULE-MSDS-02</span>
+                                </div>
+                                <h4 id="chem-risk-title" class="font-display font-bold text-lg sm:text-xl text-slate-900 mt-1">
+                                    Pelepasan Gas Klorin (Cl₂) Sangat Beracun!
+                                </h4>
+                            </div>
+                        </div>
+
+                        <!-- Risk Matrix Score Pill -->
+                        <div class="bg-white/95 px-4 py-2.5 rounded-2xl border border-slate-200 text-center shrink-0">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Risk Matrix Score</span>
+                            <span id="chem-matrix-score" class="font-display font-extrabold text-xl text-red-600">25 / 25</span>
+                            <span id="chem-matrix-detail" class="block text-[11px] text-slate-500">Severity 5 × Prob 5</span>
+                        </div>
+                    </div>
+
+                    <!-- Explainability Box (NFR-10 Responsible AI) -->
+                    <div class="mb-6">
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-ubhara-green mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-code-branch"></i> Alasan Logis Aturan Terpicu (Explainability • NFR-10)
+                        </h5>
+                        <p id="chem-explanation" class="text-sm text-slate-700 bg-ubhara-surface p-4 rounded-2xl border border-emerald-900/10 leading-relaxed">
+                            Pencampuran Asam Klorida (HCl) dengan Natrium Hipoklorit (NaOCl) memicu reaksi oksidasi-reduksi yang melepaskan gas Klorin (Cl₂) beracun. Dilarang keras mencampur kedua bahan ini!
+                        </p>
+                    </div>
+
+                    <!-- Required PPE (APD Wajib) & Instant First-Aid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- APD Checklist -->
+                        <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200/80">
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-ubhara-dark mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-vest-patches text-ubhara-green"></i> Checklist APD Wajib
+                            </h5>
+                            <ul id="chem-apd-list" class="space-y-2 text-sm text-slate-700">
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-ubhara-green"></i> Respirator Cartridge Gas Asam</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-ubhara-green"></i> Kacamata Google Rapat</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-ubhara-green"></i> Sarung Tangan Nitril Tebal</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-ubhara-green"></i> Lemari Asam Exhaust Penuh</li>
+                            </ul>
+                        </div>
+
+                        <!-- Specific First-Aid Protocol -->
+                        <div class="bg-orange-50/75 rounded-2xl p-4 border border-orange-200/80">
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-amber-950 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-briefcase-medical text-ubhara-orange"></i> First-Aid Protocol Spesifik
+                            </h5>
+                            <p id="chem-first-aid" class="text-sm text-slate-700 leading-relaxed">
+                                Segera evakuasi korban ke area udara segar! Longgarkan pakaian di area leher, posisikan setengah duduk, dan segera hubungi petugas medis K3 Ubhara Jaya.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MODUL 2: SIMULASI IoT SENSOR & AKTUATOR OTOMATIS ==================== -->
+    <section id="iot-monitor" class="py-16 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+                <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ubhara-orange bg-orange-50 border border-orange-200 px-3.5 py-1.5 rounded-full mb-2">
+                    <i class="fa-solid fa-tower-broadcast"></i> MODUL 02 • SIMULASI IoT &amp; AKTUATOR OTOMATIS
+                </span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ubhara-dark">
+                    Pemantauan Sensor MQ-2 &amp; Kontrol Relay K3
+                </h2>
+            </div>
+
+            <!-- Audio Alert Toggle -->
+            <div class="flex items-center gap-3">
+                <button id="audio-toggle-btn" onclick="toggleAudioAlarm()" class="px-4 py-2.5 rounded-full bg-white border border-emerald-900/15 shadow-sm text-xs font-bold text-ubhara-dark hover:bg-emerald-50 flex items-center gap-2 transition">
+                    <i id="audio-icon" class="fa-solid fa-volume-high text-ubhara-green"></i>
+                    <span id="audio-label">Suara Sirine: Aktif</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Scenario Pills -->
+        <div class="bg-white rounded-3xl sm:rounded-full p-3.5 sm:px-5 border border-emerald-900/10 shadow-sm mb-8 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 pl-2">
+                <i class="fa-solid fa-microchip text-ubhara-green mr-1.5"></i>Skenario Uji Wokwi ESP32:
+            </span>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="runIoTScenario('normal')" class="px-4 py-2 rounded-full text-xs font-bold bg-emerald-50 text-ubhara-green hover:bg-emerald-100 border border-emerald-200 transition">
+                    1. Normal
+                </button>
+                <button onclick="runIoTScenario('spike')" class="px-4 py-2 rounded-full text-xs font-bold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition">
+                    2. Spike Noise 1 Detik (RB-03)
+                </button>
+                <button onclick="runIoTScenario('leak')" class="px-4 py-2 rounded-full text-xs font-bold bg-orange-50 text-ubhara-orange hover:bg-orange-100 border border-orange-200 transition">
+                    3. Kebocoran Gas (&gt;300 PPM)
+                </button>
+                <button onclick="runIoTScenario('critical')" class="px-4 py-2 rounded-full text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
+                    4. Insiden Skala Besar / Kebakaran
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left: Sensor Telemetry & Sliders (7 cols) -->
+            <div class="lg:col-span-7 space-y-6">
+                <!-- 3 Telemetry Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Gas MQ-2 -->
+                    <div id="card-gas" class="bg-white rounded-3xl p-5 border border-emerald-900/10 shadow-card transition-all">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-slate-400 uppercase">Gas MQ-2</span>
+                            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-ubhara-green flex items-center justify-center">
+                                <i class="fa-solid fa-smog"></i>
+                            </span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span id="val-gas" class="font-display font-extrabold text-3xl text-ubhara-dark">85</span>
+                            <span class="text-xs font-bold text-slate-400">PPM</span>
+                        </div>
+                        <p id="status-gas" class="text-xs font-semibold text-ubhara-green mt-2">Normal (TLV &lt; 300 PPM)</p>
+                    </div>
+
+                    <!-- Temperature -->
+                    <div id="card-temp" class="bg-white rounded-3xl p-5 border border-emerald-900/10 shadow-card transition-all">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-slate-400 uppercase">Suhu Ruang</span>
+                            <span class="w-8 h-8 rounded-xl bg-orange-50 text-ubhara-orange flex items-center justify-center">
+                                <i class="fa-solid fa-temperature-half"></i>
+                            </span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span id="val-temp" class="font-display font-extrabold text-3xl text-ubhara-dark">26</span>
+                            <span class="text-xs font-bold text-slate-400">°C</span>
+                        </div>
+                        <p id="status-temp" class="text-xs font-semibold text-ubhara-green mt-2">Stabil (Batas &lt; 45°C)</p>
+                    </div>
+
+                    <!-- Humidity -->
+                    <div class="bg-white rounded-3xl p-5 border border-emerald-900/10 shadow-card">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-slate-400 uppercase">Kelembaban</span>
+                            <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i class="fa-solid fa-droplet"></i>
+                            </span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span id="val-hum" class="font-display font-extrabold text-3xl text-ubhara-dark">56</span>
+                            <span class="text-xs font-bold text-slate-400">%</span>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-500 mt-2">Sensor DHT22 Online</p>
+                    </div>
+                </div>
+
+                <!-- Manual Sensor Sliders -->
+                <div class="bg-white rounded-3xl p-6 border border-emerald-900/10 shadow-card space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="font-display font-bold text-base text-ubhara-dark">Kontrol Simulator Sensor Manual</h4>
+                        <span class="text-[11px] font-mono bg-emerald-50 text-ubhara-green px-2.5 py-1 rounded-full border border-emerald-200">POST /api/v1/sensor-stream</span>
+                    </div>
+
+                    <!-- Gas Slider (0 - 600 PPM, TLV = 300 PPM) -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="text-slate-600">Konsentrasi Gas MQ-2 (0 - 600 PPM)</span>
+                            <span class="text-ubhara-dark"><span id="slider-gas-label">85</span> PPM (TLV: 300 PPM)</span>
+                        </div>
+                        <input id="slider-gas" type="range" min="0" max="600" value="85" oninput="handleSensorInput()" class="w-full">
+                    </div>
+
+                    <!-- Temperature Slider -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="text-slate-600">Suhu Lingkungan Lab (15°C - 85°C)</span>
+                            <span class="text-ubhara-dark"><span id="slider-temp-label">26</span>°C (Threshold: 45°C)</span>
+                        </div>
+                        <input id="slider-temp" type="range" min="15" max="85" value="26" oninput="handleSensorInput()" class="w-full">
+                    </div>
+
+                    <!-- Humidity Slider -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="text-slate-600">Kelembaban Relatif (20% - 95%)</span>
+                            <span class="text-ubhara-dark"><span id="slider-hum-label">56</span>%</span>
+                        </div>
+                        <input id="slider-hum" type="range" min="20" max="95" value="56" oninput="handleSensorInput()" class="w-full">
+                    </div>
+
+                    <!-- 3-Second Smoothing Guardrail Verification Box (RB-03) -->
+                    <div id="smoothing-box" class="rounded-2xl p-4 bg-ubhara-surface border border-emerald-900/15 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div id="smoothing-icon" class="w-10 h-10 rounded-full bg-emerald-100 text-ubhara-green flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-shield-check"></i>
+                            </div>
+                            <div>
+                                <p id="smoothing-title" class="text-xs font-bold text-ubhara-dark">Filter Noise 3 Detik (RB-03): Stabil</p>
+                                <p id="smoothing-desc" class="text-xs text-slate-500">Pembacaan sensor berada di bawah ambang batas TLV (300 PPM).</p>
+                            </div>
+                        </div>
+                        <span id="smoothing-counter" class="font-display font-extrabold text-lg text-slate-400 px-3 py-1 rounded-xl bg-white border border-slate-200 shrink-0">
+                            0/3s
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Virtual Actuator Relay Control Panel (5 cols) -->
+            <div class="lg:col-span-5 bg-ubhara-dark text-white rounded-3xl p-6 sm:p-7 shadow-card flex flex-col justify-between border border-emerald-800/40">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-6">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-ubhara-gold">TOOL &amp; ACTUATOR LAYER</span>
+                            <h3 class="font-display font-bold text-xl mt-0.5">Panel Relay Perangkat K3</h3>
+                        </div>
+                        <span id="rbac-actuator-badge" class="text-[11px] px-3 py-1 rounded-full bg-white/10 text-emerald-100 border border-white/15 shrink-0">
+                            <i class="fa-solid fa-lock mr-1"></i>Terkunci (Praktikan)
+                        </span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Exhaust Fan Relay Card -->
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5 flex items-center justify-between gap-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-14 h-14 rounded-2xl bg-ubhara-forest border border-emerald-400/20 flex items-center justify-center text-2xl text-emerald-300 shrink-0">
+                                    <i id="fan-icon" class="fa-solid fa-fan"></i>
+                                </div>
+                                <div>
+                                    <p class="font-display font-bold text-base">Relay Exhaust Fan</p>
+                                    <p id="fan-status-text" class="text-xs text-emerald-200/80 mt-0.5">Status: STANDBY (OFF)</p>
+                                </div>
+                            </div>
+                            <button id="btn-toggle-fan" onclick="manualOverrideActuator('fan')" class="px-4 py-2.5 rounded-full text-xs font-bold bg-white/15 hover:bg-ubhara-orange text-white border border-white/20 transition shrink-0">
+                                Override
+                            </button>
+                        </div>
+
+                        <!-- Emergency Siren Relay Card -->
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5 flex items-center justify-between gap-4">
+                            <div class="flex items-center gap-4">
+                                <div id="siren-badge-box" class="w-14 h-14 rounded-2xl bg-ubhara-forest border border-emerald-400/20 flex items-center justify-center text-2xl text-ubhara-gold transition-all shrink-0">
+                                    <i class="fa-solid fa-bell"></i>
+                                </div>
+                                <div>
+                                    <p class="font-display font-bold text-base">Sirine Peringatan Dini</p>
+                                    <p id="siren-status-text" class="text-xs text-emerald-200/80 mt-0.5">Status: STANDBY (OFF)</p>
+                                </div>
+                            </div>
+                            <button id="btn-toggle-siren" onclick="manualOverrideActuator('siren')" class="px-4 py-2.5 rounded-full text-xs font-bold bg-white/15 hover:bg-ubhara-orange text-white border border-white/20 transition shrink-0">
+                                Override
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guardrail Policy & Quick Action Buttons -->
+                <div class="mt-6 pt-5 border-t border-white/15">
+                    <p class="text-xs text-emerald-100/85 mb-4 leading-relaxed">
+                        <strong class="text-ubhara-gold">Guardrail Policy (RB-03 &amp; RB-04):</strong> Aktuator otomatis menyala jika pembacaan melewati batas selama 3 detik berturut-turut.
+                    </p>
+                    <div class="flex gap-2.5">
+                        <button onclick="resetAllActuators()" class="flex-1 py-3 px-4 rounded-full bg-ubhara-green hover:bg-ubhara-emerald text-white text-xs font-bold border border-emerald-400/30 transition">
+                            <i class="fa-solid fa-rotate-left mr-1.5"></i>Reset Normal
+                        </button>
+                        <button onclick="openEmergencyModal()" class="flex-1 py-3 px-4 rounded-full bg-ubhara-orange hover:bg-red-600 text-white text-xs font-bold transition">
+                            <i class="fa-solid fa-truck-medical mr-1.5"></i>Eskalasi K3
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FIRST-AID PROTOCOL & EMERGENCY ESCALATION ==================== -->
+    <section id="first-aid" class="py-16 px-4 sm:px-6 bg-white border-y border-emerald-900/10">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-red-600 bg-red-50 border border-red-200 px-3.5 py-1.5 rounded-full mb-2">
+                    <i class="fa-solid fa-kit-medical"></i> TANGGAP DARURAT &amp; FIRST-AID PROTOCOL
+                </span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ubhara-dark mb-2">
+                    Panduan Pertolongan Pertama Kecelakaan Lab
+                </h2>
+                <p class="text-sm text-slate-600">
+                    Pilih jenis paparan untuk menampilkan langkah penanganan darurat standar OSHA/MSDS dan jalur evakuasi Gedung Lab Ubhara Jaya.
+                </p>
+            </div>
+
+            <!-- Exposure Filter Pills -->
+            <div class="flex flex-wrap justify-center gap-2.5 mb-8">
+                <button onclick="selectFirstAid('inhalation')" id="fa-tab-inhalation" class="fa-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-ubhara-green text-white shadow transition">
+                    <i class="fa-solid fa-lungs mr-1.5"></i>Terhirup Gas Beracun
+                </button>
+                <button onclick="selectFirstAid('skin')" id="fa-tab-skin" class="fa-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-50 text-ubhara-dark hover:bg-emerald-100 transition">
+                    <i class="fa-solid fa-hand-dots mr-1.5"></i>Terkena Kulit / Asam
+                </button>
+                <button onclick="selectFirstAid('eye')" id="fa-tab-eye" class="fa-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-50 text-ubhara-dark hover:bg-emerald-100 transition">
+                    <i class="fa-solid fa-eye mr-1.5"></i>Percikan pada Mata
+                </button>
+                <button onclick="selectFirstAid('burn')" id="fa-tab-burn" class="fa-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-50 text-ubhara-dark hover:bg-emerald-100 transition">
+                    <i class="fa-solid fa-fire mr-1.5"></i>Luka Bakar Termal
+                </button>
+            </div>
+
+            <!-- First Aid Detail Card -->
+            <div class="bg-ubhara-surface rounded-3xl p-6 sm:p-8 border border-emerald-900/15 shadow-card grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span id="fa-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700">PRIORITAS TINGGI • JALUR NAPAS</span>
+                        <span id="fa-code" class="text-xs font-mono text-slate-400">SOP-FA-01</span>
+                    </div>
+                    <h3 id="fa-title" class="font-display font-bold text-xl sm:text-2xl text-ubhara-dark">
+                        Penanganan Korban Terhirup Gas Beracun (Klorin / Amonia / HCl)
+                    </h3>
+                    <ol id="fa-steps" class="space-y-3 text-sm text-slate-700 list-decimal list-inside bg-white p-5 rounded-2xl border border-emerald-900/10">
+                        <li><strong>Evakuasi Segera:</strong> Pindahkan korban ke area terbuka dengan udara segar. Pastikan penolong memakai respirator jika gas masih pekat.</li>
+                        <li><strong>Posisikan Korban:</strong> Longgarkan pakaian di area leher/dada dan posisikan setengah duduk agar pernapasan lebih lega.</li>
+                        <li><strong>Pantau Kesadaran:</strong> Jika korban tidak bernapas, segera lakukan RJP/CPR oleh personel terlatih dan berikan oksigen murni bila tersedia.</li>
+                        <li><strong>Larangan:</strong> Jangan memaksa korban minum cairan apa pun jika dalam kondisi setengah sadar.</li>
+                    </ol>
+                </div>
+
+                <!-- Emergency Contacts Card Ubhara Jaya -->
+                <div class="lg:col-span-4 bg-ubhara-dark text-white rounded-2xl p-6 space-y-4 border border-emerald-800/50">
+                    <h4 class="font-display font-bold text-base flex items-center gap-2 text-ubhara-gold">
+                        <i class="fa-solid fa-phone-volume"></i> Eskalasi Darurat Ubhara Jaya
+                    </h4>
+                    <div class="space-y-3 text-sm">
+                        <div class="bg-white/10 p-3 rounded-xl">
+                            <p class="text-xs text-emerald-200">Unit K3 &amp; Keamanan Kampus</p>
+                            <p class="font-bold text-base">Ext. 112 / 021-88955882</p>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl">
+                            <p class="text-xs text-emerald-200">Klinik Kesehatan Ubhara Jaya</p>
+                            <p class="font-bold text-base">Ext. 119 / Ambulans Kampus</p>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl">
+                            <p class="text-xs text-emerald-200">Titik Kumpul Evakuasi</p>
+                            <p class="font-semibold text-xs text-ubhara-gold">Pelataran Parkir Utama Grha Tanoto</p>
+                        </div>
+                    </div>
+                    <button onclick="openEmergencyModal()" class="w-full py-3 rounded-full bg-ubhara-orange hover:bg-red-600 font-bold text-xs uppercase tracking-wider shadow transition">
+                        Buka Rute Evakuasi Gedung
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MODUL 3: GRAFIK KEPATUHAN K3, METRIK PERFORMA & AUDIT LOG ==================== -->
+    <section id="audit-stats" class="py-16 px-4 sm:px-6 max-w-6xl mx-auto">
+        <!-- NFR Performance Highlights Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-900/10 shadow-sm">
+                <span class="text-[11px] font-bold uppercase text-slate-400">Latency Penalaran (NFR-01)</span>
+                <p class="font-display font-extrabold text-xl sm:text-2xl text-ubhara-green mt-1">&lt; 0.5 detik</p>
+                <span class="text-xs text-slate-500">Deterministik Instan</span>
+            </div>
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-900/10 shadow-sm">
+                <span class="text-[11px] font-bold uppercase text-slate-400">Keandalan (NFR-04)</span>
+                <p class="font-display font-extrabold text-xl sm:text-2xl text-ubhara-dark mt-1">100%</p>
+                <span class="text-xs text-slate-500">Zero LLM Hallucination</span>
+            </div>
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-900/10 shadow-sm">
+                <span class="text-[11px] font-bold uppercase text-slate-400">False Negative (NFR-06)</span>
+                <p class="font-display font-extrabold text-xl sm:text-2xl text-ubhara-orange mt-1">0%</p>
+                <span class="text-xs text-slate-500">Aturan Guardrail RB-01</span>
+            </div>
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-900/10 shadow-sm">
+                <span class="text-[11px] font-bold uppercase text-slate-400">Filter Noise IoT (RB-03)</span>
+                <p class="font-display font-extrabold text-xl sm:text-2xl text-ubhara-green mt-1">3 Detik</p>
+                <span class="text-xs text-slate-500">Consecutive Reading</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left: Donut Chart Card (5 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-emerald-900/10 shadow-card flex flex-col justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-widest text-ubhara-orange mb-1">OBSERVABILITY &amp; METRICS</p>
+                    <h3 class="font-display font-extrabold text-xl sm:text-2xl text-ubhara-dark mb-2">
+                        Indeks Kepatuhan K3 Lab
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mb-6">
+                        Distribusi hasil evaluasi pra-eksperimen dan status pemantauan sensor laboratorium secara real-time.
+                    </p>
+
+                    <!-- Donut Chart Canvas -->
+                    <div class="relative w-52 h-52 sm:w-56 sm:h-56 mx-auto my-4">
+                        <canvas id="safetyDonutChart"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span id="donut-center-val" class="font-display font-extrabold text-2xl text-ubhara-dark">80%</span>
+                            <span class="text-[11px] font-semibold text-slate-400">Kepatuhan K3</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Legend -->
+                <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100 text-xs font-medium text-slate-600">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3.5 h-3.5 rounded-full bg-ubhara-green inline-block"></span>
+                        <span>Aman (<strong id="stat-safe">14</strong>)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3.5 h-3.5 rounded-full bg-ubhara-emerald inline-block"></span>
+                        <span>Terkendali (<strong id="stat-controlled">6</strong>)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3.5 h-3.5 rounded-full bg-ubhara-gold inline-block"></span>
+                        <span>Waspada (<strong id="stat-warn">3</strong>)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3.5 h-3.5 rounded-full bg-red-500 inline-block"></span>
+                        <span>Bahaya Kritis (<strong id="stat-danger">2</strong>)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Structured Audit Log Viewer (NFR-09 & FR-10) (7 cols) -->
+            <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-emerald-900/10 shadow-card flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-ubhara-green">AUDITABILITY • FR-10 &amp; NFR-09</span>
+                            <h3 class="font-display font-extrabold text-xl text-ubhara-dark">
+                                Audit Log &amp; Riwayat Kejadian
+                            </h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="audit-filter" onchange="renderAuditLogs()" class="bg-ubhara-surface border border-emerald-900/15 rounded-full px-3.5 py-2 text-xs font-semibold text-ubhara-dark focus:outline-none">
+                                <option value="ALL">Semua Event</option>
+                                <option value="BAHAYA">Bahaya / Aktuator</option>
+                                <option value="WASPADA">Waspada / Noise</option>
+                                <option value="AMAN">Aman / Sistem</option>
+                            </select>
+                            <button onclick="exportAuditCSV()" class="px-4 py-2 rounded-full bg-ubhara-green hover:bg-ubhara-emerald text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-file-csv"></i> Ekspor .CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Audit Table -->
+                    <div class="overflow-x-auto border border-slate-200 rounded-2xl max-h-80 overflow-y-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead class="bg-ubhara-surface text-ubhara-dark uppercase text-[11px] font-bold sticky top-0 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4">Timestamp</th>
+                                    <th class="py-3 px-4">Aktor (Peran)</th>
+                                    <th class="py-3 px-4">Jenis &amp; Detail Event</th>
+                                    <th class="py-3 px-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-log-tbody" class="divide-y divide-slate-100 text-slate-700">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Feedback / Laporan K3 Card -->
+                <div class="mt-6 bg-ubhara-surface rounded-2xl p-4 border border-emerald-900/10 flex items-center justify-between gap-4">
+                    <div>
+                        <h4 class="font-display font-bold text-sm text-ubhara-dark">Pelaporan Kondisi &amp; Saran Praktikum K3</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">Kirim temuan kebocoran reagen atau kerusakan alat ke Audit Log Laboran.</p>
+                    </div>
+                    <button onclick="openFeedbackModal()" class="w-10 h-10 rounded-full bg-white border border-emerald-200 shadow-sm hover:bg-ubhara-green hover:text-white text-ubhara-green flex items-center justify-center shrink-0 transition">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER INSTITUSIONAL UBHARA JAYA (HIJAU GELAP #072E1A) ==================== -->
+    <footer class="bg-ubhara-dark text-white pt-16 pb-12 px-4 sm:px-6 border-t-4 border-ubhara-orange">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/15">
+                <!-- Brand & Proposal Attribution (5 cols) -->
+                <div class="md:col-span-5 space-y-4">
+                    <div class="flex items-center gap-3.5">
+                        <!-- Emblem Ubhara Jaya -->
+                        <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                            <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M32 4L56 17V35C56 49 32 60 32 60C32 60 8 49 8 35V17L32 4Z" fill="#0B6E3B" stroke="#FFFFFF" stroke-width="2"/>
+                                <path d="M32 9.5L50.5 19.8V34.2C50.5 45.2 32 54.5 32 54.5C32 54.5 13.5 45.2 13.5 34.2V19.8L32 9.5Z" fill="#E86C1A"/>
+                                <polygon points="32,13.5 33.4,16.5 36.7,16.9 34.3,19.1 34.9,22.3 32,20.7 29.1,22.3 29.7,19.1 27.3,16.9 30.6,16.5" fill="#F5B800"/>
+                                <polygon points="23.5,18.5 24.5,20.7 26.9,21 25.1,22.6 25.6,24.9 23.5,23.8 21.4,24.9 21.9,22.6 20.1,21 22.5,20.7" fill="#F5B800"/>
+                                <polygon points="40.5,18.5 41.5,20.7 43.9,21 42.1,22.6 42.6,24.9 40.5,23.8 38.4,24.9 38.9,22.6 37.1,21 39.5,20.7" fill="#F5B800"/>
+                                <path d="M32 23.5C34.5 27 36 29.8 34.3 33.5C33.5 35.1 32 36 32 36C32 36 30.5 35.1 29.7 33.5C28 29.8 29.5 27 32 23.5Z" fill="#F5B800"/>
+                                <rect x="28.5" y="36" width="7" height="2.6" rx="1" fill="#FFFFFF"/>
+                                <path d="M30 38.6H34L33.2 46H30.8L30 38.6Z" fill="#FFFFFF"/>
+                                <rect x="20" y="45.5" width="24" height="4.2" rx="2" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+                        <div class="h-8 w-[1.5px] bg-white/25"></div>
+                        <div>
+                            <p class="font-display font-extrabold text-xl leading-none">SI-K3LAB</p>
+                            <p class="text-xs text-ubhara-gold font-semibold mt-1">Universitas Bhayangkara Jakarta Raya</p>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-emerald-100 leading-relaxed pt-1">
+                        “Smart Safety &amp; Emergency Response Assistant untuk Laboratorium Kampus yang Sehat dan Selamat.”
+                        <span class="text-ubhara-gold font-bold">#ZeroAccident</span>
+                    </p>
+
+                    <!-- Proposal Team Attribution -->
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-xs text-emerald-100/90 space-y-1">
+                        <p class="font-bold text-white uppercase tracking-wider text-[11px] text-ubhara-gold">Tim Penyusun Proposal Rancangan Agen Cerdas:</p>
+                        <p>• <strong>Aldina</strong> (NIM: 202410715193)</p>
+                        <p>• <strong>Syauki Fakhri Abdillah</strong> (NIM: 202410715190)</p>
+                        <p>• Dosen Pengampu: <strong>Ratna Salkiawati</strong></p>
+                        <p class="text-emerald-300/80 pt-1">Program Studi Informatika — Fakultas Ilmu Komputer, Ubhara Jaya</p>
+                    </div>
+                </div>
+
+                <!-- JELAJAHI (3 cols) -->
+                <div class="md:col-span-3 space-y-3">
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white border-b-2 border-ubhara-orange inline-block pb-1">
+                        JELAJAHI SISTEM
+                    </h4>
+                    <ul class="space-y-2.5 text-sm text-emerald-100/85 pt-1">
+                        <li><a href="#layanan" class="hover:text-ubhara-gold transition">Layanan Terpadu K3 Lab</a></li>
+                        <li><a href="#expert-system" class="hover:text-ubhara-gold transition">Evaluasi Reaktivitas MSDS</a></li>
+                        <li><a href="#iot-monitor" class="hover:text-ubhara-gold transition">Pemantauan Sensor MQ-2</a></li>
+                        <li><a href="#first-aid" class="hover:text-ubhara-gold transition">Protokol First-Aid</a></li>
+                        <li><a href="#audit-stats" class="hover:text-ubhara-gold transition">Audit Log &amp; Observability</a></li>
+                    </ul>
+                </div>
+
+                <!-- HUBUNGI KAMI (4 cols) -->
+                <div class="md:col-span-4 space-y-3">
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white border-b-2 border-ubhara-orange inline-block pb-1">
+                        KONTAK KAMPUS &amp; K3
+                    </h4>
+                    <ul class="space-y-3 text-sm text-emerald-100/85 pt-1">
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-phone text-ubhara-gold"></i>
+                            <span>021-88955882 / Ext. 112 (Posko K3 Lab)</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-envelope text-ubhara-gold"></i>
+                            <span>k3lab.fasilkom@ubharajaya.ac.id</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-location-dot text-ubhara-gold mt-1"></i>
+                            <span>Kampus II Bekasi: Jl. Raya Perjuangan No. 81, Marga Mulya, Bekasi Utara, Jawa Barat</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-emerald-200/70 gap-3">
+                <p>© 2026 SI-K3LAB — Program Studi Informatika, Fakultas Ilmu Komputer, Universitas Bhayangkara Jakarta Raya.</p>
+                <p>Arsitektur: Rule-Based Expert System &amp; Risk Matrix (Deterministic)</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== FLOATING SCROLL-TO-TOP BUTTON ==================== -->
+    <button id="scroll-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Kembali ke Atas" class="fixed bottom-6 right-5 z-30 w-12 h-12 rounded-full bg-ubhara-green hover:bg-ubhara-orange text-white shadow-xl border border-white/25 flex items-center justify-center transition transform hover:-translate-y-1">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- ==================== MODAL 1: EMERGENCY EVACUATION OVERLAY (UBHARA JAYA) ==================== -->
+    <div id="emergency-modal" class="fixed inset-0 z-50 bg-ubhara-dark/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border-2 border-red-500">
+            <div class="bg-red-600 text-white p-6 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center text-xl animate-pulse">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-red-100">ESKALASI DARURAT • UC-06</p>
+                        <h3 class="font-display font-extrabold text-xl">Rute Evakuasi Gedung Lab Ubhara Jaya</h3>
+                    </div>
+                </div>
+                <button onclick="closeEmergencyModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 text-sm text-slate-700">
+                <div class="bg-red-50 border border-red-200 rounded-2xl p-4 text-red-900 font-semibold">
+                    Peringatan Dini Aktif! Hentikan seluruh aktivitas praktikum dan segera evakuasi melalui tangga darurat menuju Titik Kumpul Kampus.
+                </div>
+                <ol class="space-y-2.5 list-decimal list-inside">
+                    <li><strong>Putus Aliran Listrik &amp; Gas:</strong> Tekan tombol <em>Emergency Cutoff</em> meja praktikum bila aman dijangkau.</li>
+                    <li><strong>Gunakan Tangga Darurat Timur:</strong> Dilarang menggunakan lift; bergerak merunduk jika terdapat asap tebal.</li>
+                    <li><strong>Titik Kumpul Aman:</strong> Berkumpul di <strong>Pelataran Parkir Utama Gedung Grha Tanoto / Auditorium Ubhara Jaya</strong> untuk pendataan presensi.</li>
+                </ol>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-2xl">
+                        <span class="block text-[11px] text-ubhara-green font-bold">Petugas K3 Ubhara Jaya</span>
+                        <span class="font-display font-extrabold text-ubhara-dark text-base">021-88955882</span>
+                    </div>
+                    <div class="bg-orange-50 border border-orange-200 p-3 rounded-2xl">
+                        <span class="block text-[11px] text-ubhara-orange font-bold">Klinik / Damkar / Darurat</span>
+                        <span class="font-display font-extrabold text-red-600 text-base">112 / 119</span>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-3">
+                <button onclick="closeEmergencyModal()" class="px-6 py-2.5 rounded-full bg-ubhara-green text-white font-bold text-xs hover:bg-ubhara-emerald transition">
+                    Mengerti &amp; Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: KNOWLEDGE BASE VIEWER ==================== -->
+    <div id="kb-modal" class="fixed inset-0 z-50 bg-ubhara-dark/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-emerald-900/20">
+            <div class="bg-ubhara-dark text-white p-5 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-mono text-ubhara-gold">data/msds_rules.json (Read-Only Guardrail)</p>
+                    <h3 class="font-display font-bold text-lg">Basis Aturan Forward Chaining SI-K3LAB</h3>
+                </div>
+                <button onclick="toggleKBModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-ubhara-orange flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 max-h-[65vh] overflow-y-auto space-y-3 text-xs">
+                <div id="kb-list-container" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: INCIDENT FEEDBACK MODAL ==================== -->
+    <div id="feedback-modal" class="fixed inset-0 z-50 bg-ubhara-dark/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-emerald-900/20">
+            <div class="bg-ubhara-dark text-white p-5 flex items-center justify-between">
+                <h3 class="font-display font-bold text-lg">Lapor Kondisi / Saran K3 Lab</h3>
+                <button onclick="closeFeedbackModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-ubhara-orange flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="submitFeedback(event)" class="p-6 space-y-4 text-sm">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kategori Laporan</label>
+                    <select id="fb-category" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+                        <option>Kebocoran / Bau Bahan Kimia</option>
+                        <option>Kalibrasi / Kerusakan Sensor MQ-2</option>
+                        <option>Permintaan Penambahan Data MSDS</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Deskripsi Singkat</label>
+                    <textarea id="fb-note" required rows="3" placeholder="Tuliskan lokasi meja praktikum atau temuan K3..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-full bg-ubhara-green hover:bg-ubhara-emerald text-white font-bold text-xs uppercase tracking-wider transition">
+                    Simpan ke Audit Log K3
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-ubhara-dark text-white px-5 py-3 rounded-full shadow-2xl border border-ubhara-gold/40 text-xs sm:text-sm font-semibold flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-ubhara-gold"></i>
+        <span id="toast-msg">Notifikasi sistem</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT: EXPERT SYSTEM, IoT ENGINE & UI LOGIC ==================== -->
+    <script>
+        // 1. STATE & RBAC MANAGEMENT
+        let currentRole = 'Praktikan';
+        let audioEnabled = true;
+        let audioCtx = null;
+
+        // Actuator States
+        let fanActive = false;
+        let sirenActive = false;
+
+        // 3-Second Smoothing Guardrail State (RB-03)
+        let consecutiveDangerSeconds = 0;
+        let smoothingInterval = null;
+        let simulationTimer = null;
+
+        // Statistics Counters
+        let statsCount = {
+            safe: 14,
+            controlled: 6,
+            warn: 3,
+            danger: 2
+        };
+
+        // 2. EMBEDDED KNOWLEDGE BASE (msds_rules.json)
+        const MSDS_RULES = [
+            {
+                id: 'RULE-MSDS-01',
+                pair: ['H2SO4', 'NaOH'],
+                level: 'BAHAYA KRITIS',
+                severity: 5,
+                prob: 4,
+                title: 'Reaksi Eksotermik Hebat & Percikan Korosif!',
+                explanation: 'Pencampuran Asam Sulfat Pekat (H₂SO₄) dengan Natrium Hidroksida (NaOH) menghasilkan reaksi netralisasi sangat eksotermik yang dapat mendidihkan larutan seketika dan memicu semburan uap korosif.',
+                apd: ['Jas Laboratorium Tahan Kimia', 'Kacamata Google & Face Shield', 'Sarung Tangan Nitril Tebal', 'Wajib di Lemari Asam'],
+                firstAid: 'Segera bilas area kulit/mata dengan air mengalir pada Safety Shower/Eyewash selama 15-20 menit. Jangan gosok mata dan segera hubungi petugas medis K3 Ubhara Jaya.'
+            },
+            {
+                id: 'RULE-MSDS-02',
+                pair: ['HCl', 'NaOCl'],
+                level: 'BAHAYA KRITIS',
+                severity: 5,
+                prob: 5,
+                title: 'Pelepasan Gas Klorin (Cl₂) Sangat Beracun!',
+                explanation: 'Pencampuran Asam Klorida (HCl) dengan Natrium Hipoklorit (NaOCl) memicu reaksi oksidasi-reduksi yang melepaskan gas Klorin (Cl₂) beracun. Dilarang keras mencampur kedua bahan ini!',
+                apd: ['Respirator Cartridge Gas Asam', 'Kacamata Google Rapat', 'Sarung Tangan Nitril Tebal', 'Lemari Asam Exhaust Penuh'],
+                firstAid: 'Segera evakuasi korban ke area udara segar! Longgarkan pakaian di area leher, posisikan setengah duduk, dan segera hubungi petugas medis K3 Ubhara Jaya.'
+            },
+            {
+                id: 'RULE-MSDS-03',
+                pair: ['NaOCl', 'NH4OH'],
+                level: 'BAHAYA KRITIS',
+                severity: 5,
+                prob: 4,
+                title: 'Pembentukan Gas Kloramin (NH₂Cl) Beracun!',
+                explanation: 'Pencampuran pemutih (NaOCl) dengan Amonium Hidroksida (NH₄OH) menghasilkan uap Kloramin dan Hidrazin yang merusak saluran napas serta memicu iritasi mata berat.',
+                apd: ['Respirator Kimia Multi-Gas', 'Kacamata Google', 'Sarung Tangan Karet/Nitril', 'Jas Lab Lengan Panjang'],
+                firstAid: 'Pindahkan korban dari paparan uap ke udara terbuka. Bilas mata dengan air bersih 15 menit jika pedih, dan hubungi Klinik Kampus Ubhara Jaya.'
+            },
+            {
+                id: 'RULE-MSDS-04',
+                pair: ['HNO3', 'Etanol'],
+                level: 'BAHAYA KRITIS',
+                severity: 5,
+                prob: 4,
+                title: 'Reaksi Oksidasi Eksplosif & Nyala Api Spontan!',
+                explanation: 'Asam Nitrat Pekat (HNO₃) adalah oksidator kuat yang bereaksi hebat dengan Etanol (C₂H₅OH), berisiko meledak dan melepaskan gas nitrogen dioksida (NO₂) cokelat beracun.',
+                apd: ['Face Shield & Google', 'Sarung Tangan Nitril', 'Jas Lab Tahan Asam', 'Jauhkan dari Sumber Panas'],
+                firstAid: 'Jika terjadi percikan, segera masuk ke Safety Shower 20 menit. Jika terhirup asap cokelat NO₂, segera cari pertolongan medis darurat.'
+            },
+            {
+                id: 'RULE-MSDS-05',
+                pair: ['H2SO4', 'H2O'],
+                level: 'WASPADA',
+                severity: 4,
+                prob: 3,
+                title: 'Panas Pengenceran Tinggi (Tuang Asam ke Air!)',
+                explanation: 'Pengenceran Asam Sulfat melepaskan panas tinggi. DILARANG menuangkan air ke dalam asam pekat karena memicu ledakan percikan asam. Tuangkan asam perlahan ke dalam air.',
+                apd: ['Jas Laboratorium', 'Kacamata Google', 'Sarung Tangan Nitril', 'Gunakan Batang Pengaduk Kaca'],
+                firstAid: 'Jika terkena percikan asam, bilas dengan air mengalir selama minimal 15 menit. Lepaskan pakaian yang terkontaminasi.'
+            },
+            {
+                id: 'RULE-MSDS-06',
+                pair: ['Etanol', 'Aseton'],
+                level: 'WASPADA',
+                severity: 3,
+                prob: 3,
+                title: 'Campuran Pelarut Organik Sangat Mudah Terbakar',
+                explanation: 'Etanol dan Aseton memiliki titik nyala (flash point) sangat rendah. Jauhkan dari api terbuka, pemanas listrik, maupun percikan listrik statis.',
+                apd: ['Jas Lab Katun Anti-Statis', 'Kacamata Safety', 'Sarung Tangan Nitril', 'Ventilasi Ruangan Baik'],
+                firstAid: 'Jika terhirup pusing, hirup udara segar. Jika terjadi nyala api kecil, gunakan APAR jenis CO₂ atau Dry Chemical Powder.'
+            },
+            {
+                id: 'RULE-MSDS-07',
+                pair: ['H2O', 'H2O'],
+                level: 'AMAN',
+                severity: 1,
+                prob: 1,
+                title: 'Kondisi Stabil & Tidak Ada Reaksi Berbahaya',
+                explanation: 'Akuades (H₂O) bersifat netral dan aman digunakan pada kondisi laboratorium standar.',
+                apd: ['Jas Laboratorium Standar', 'Sepatu Tertutup'],
+                firstAid: 'Tidak diperlukan tindakan medis khusus; tetap patuhi tata tertib kebersihan laboratorium.'
+            }
+        ];
+
+        // 3. FIRST-AID PROTOCOLS DATABASE
+        const FIRST_AID_DB = {
+            inhalation: {
+                badge: 'PRIORITAS TINGGI • JALUR NAPAS',
+                code: 'SOP-FA-01',
+                title: 'Penanganan Korban Terhirup Gas Beracun (Klorin / Amonia / HCl)',
+                steps: [
+                    '<strong>Evakuasi Segera:</strong> Pindahkan korban ke area terbuka dengan udara segar. Pastikan penolong memakai respirator jika gas masih pekat.',
+                    '<strong>Posisikan Korban:</strong> Longgarkan pakaian di area leher/dada dan posisikan setengah duduk agar pernapasan lebih lega.',
+                    '<strong>Pantau Kesadaran:</strong> Jika korban tidak bernapas, segera lakukan RJP/CPR oleh personel terlatih dan berikan oksigen murni bila tersedia.',
+                    '<strong>Larangan:</strong> Jangan memaksa korban minum cairan apa pun jika dalam kondisi setengah sadar.'
+                ]
+            },
+            skin: {
+                badge: 'KOROSIF • DEKONTAMINASI KULIT',
+                code: 'SOP-FA-02',
+                title: 'Penanganan Paparan Bahan Kimia Korosif pada Kulit',
+                steps: [
+                    '<strong>Bilas Air Mengalir:</strong> Segera bawa korban ke Safety Shower dan bilas kulit yang terpapar dengan air mengalir minimal 15-20 menit.',
+                    '<strong>Lepas Pakaian Terkontaminasi:</strong> Lepaskan jas lab, jam tangan, atau sepatu yang terkena tumpahan bahan kimia saat proses pembilasan.',
+                    '<strong>Jangan Netralisasi Paksa:</strong> Jangan mengoleskan basa kuat pada luka asam (atau sebaliknya) karena reaksi netralisasi menimbulkan panas.',
+                    '<strong>Rujuk Medis:</strong> Tutup luka dengan kain kasa steril longgar dan bawa korban ke Klinik Kampus Ubhara Jaya.'
+                ]
+            },
+            eye: {
+                badge: 'DARURAT MATA • EMERGENCY EYEWASH',
+                code: 'SOP-FA-03',
+                title: 'Penanganan Percikan Bahan Kimia pada Mata',
+                steps: [
+                    '<strong>Gunakan Emergency Eyewash:</strong> Segera arahkan aliran air lembut Eyewash langsung ke bola mata selama minimal 15 menit.',
+                    '<strong>Tahan Kelopak Mata:</strong> Buka kelopak mata secara perlahan dengan jari agar air membilas seluruh permukaan mata.',
+                    '<strong>Lepas Lensa Kontak:</strong> Jika korban memakai lensa kontak, segera lepaskan setelah pembilasan awal dimulai.',
+                    '<strong>Jangan Menggosok:</strong> Dilarang keras menggosok mata; segera rujuk ke dokter spesialis mata.'
+                ]
+            },
+            burn: {
+                badge: 'LUKA BAKAR TERMAL / API',
+                code: 'SOP-FA-04',
+                title: 'Penanganan Luka Bakar Akibat Panas atau Nyala Pelarut',
+                steps: [
+                    '<strong>Hentikan Sumber Panas:</strong> Padamkan api pada pakaian menggunakan Fire Blanket atau berguling di lantai (Stop, Drop, and Roll).',
+                    '<strong>Dinginkan Luka:</strong> Alirkan air bersuhu ruang (bukan air es) pada area luka bakar selama 10-15 menit.',
+                    '<strong>Jangan Pecahkan Lepuhan:</strong> Biarkan gelembung luka bakar tetap utuh untuk mencegah infeksi bakteri.',
+                    '<strong>Tutup Steril:</strong> Balut ringan menggunakan perban steril tidak lengket dan hubungi tim medis K3.'
+                ]
+            }
+        };
+
+        // 4. AUDIT LOG INITIAL DATA
+        let auditLogs = [
+            { time: '21:30:05', actor: 'System (IoT)', event: 'Inisialisasi Sensor ESP32 MQ-2 & DHT22 Lab Fasilkom', status: 'AMAN' },
+            { time: '21:34:18', actor: 'Laboran', event: 'Verifikasi Kalibrasi Threshold Gas TLV (300 PPM)', status: 'AMAN' },
+            { time: '21:41:52', actor: 'Praktikan', event: 'Evaluasi MSDS: HCl + NaOCl (RULE-MSDS-02)', status: 'BAHAYA KRITIS' }
+        ];
+
+        // ==================== UI NAVIGATION & DRAWER ====================
+        const navDrawer = document.getElementById('nav-drawer');
+        document.getElementById('open-drawer-btn').addEventListener('click', () => {
+            navDrawer.classList.remove('translate-x-full');
+        });
+        document.getElementById('close-drawer-btn').addEventListener('click', () => {
+            navDrawer.classList.add('translate-x-full');
+        });
+        document.querySelectorAll('.drawer-link').forEach(link => {
+            link.addEventListener('click', () => {
+                navDrawer.classList.add('translate-x-full');
+            });
+        });
+
+        function scrollServices(direction) {
+            const carousel = document.getElementById('services-carousel');
+            const scrollAmount = carousel.clientWidth * 0.8;
+            carousel.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+        }
+
+        // ==================== RBAC ROLE SWITCHER ====================
+        function switchRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('bg-ubhara-green', 'text-white', 'shadow');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById(`btn-role-${role}`);
+            activeBtn.classList.add('bg-ubhara-green', 'text-white', 'shadow');
+            activeBtn.classList.remove('text-slate-600');
+
+            const descEl = document.getElementById('role-desc');
+            const rbacBadge = document.getElementById('rbac-actuator-badge');
+            const navRolePill = document.getElementById('nav-role-pill');
+
+            navRolePill.innerHTML = `<i class="fa-solid fa-user-tag"></i> ${role}`;
+
+            if (role === 'Praktikan') {
+                descEl.textContent = 'Peran Aktif: Praktikan (Simulasi Bahan & Pemantauan Sensor)';
+                rbacBadge.innerHTML = '<i class="fa-solid fa-lock mr-1"></i>Terkunci (Praktikan)';
+                rbacBadge.className = 'text-[11px] px-3 py-1 rounded-full bg-white/10 text-emerald-100 border border-white/15 shrink-0';
+            } else if (role === 'Laboran') {
+                descEl.textContent = 'Peran Aktif: Laboran (Kontrol Relay Manual & Reset Alarm)';
+                rbacBadge.innerHTML = '<i class="fa-solid fa-unlock text-emerald-300 mr-1"></i>Akses Override Aktif';
+                rbacBadge.className = 'text-[11px] px-3 py-1 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 shrink-0';
+            } else {
+                descEl.textContent = 'Peran Aktif: Admin Sistem (Akses Penuh KB, Aktuator & Audit)';
+                rbacBadge.innerHTML = '<i class="fa-solid fa-key text-ubhara-gold mr-1"></i>Full Admin Access';
+                rbacBadge.className = 'text-[11px] px-3 py-1 rounded-full bg-orange-500/25 text-amber-200 border border-orange-400/40 shrink-0';
+            }
+
+            addAuditLog(role, `Perubahan hak akses sesi ke peran ${role}`, 'AMAN');
+            showToast(`Hak akses beralih ke: ${role}`);
+        }
+
+        // ==================== MODUL 1: EXPERT SYSTEM EVALUATION ====================
+        function evaluateChemicals() {
+            const c1 = document.getElementById('chem1').value;
+            const c2 = document.getElementById('chem2').value;
+            const proc = document.getElementById('proc-type').value;
+
+            // Forward Chaining Match (order-independent)
+            let matched = MSDS_RULES.find(r =>
+                (r.pair[0] === c1 && r.pair[1] === c2) ||
+                (r.pair[0] === c2 && r.pair[1] === c1)
+            );
+
+            // Business Rule RB-01: Unknown chemical pair must NEVER be declared Safe!
+            if (!matched) {
+                matched = {
+                    id: 'RB-01-GUARDRAIL',
+                    level: 'WASPADA',
+                    severity: 4,
+                    prob: 3,
+                    title: 'Kombinasi Belum Terdaftar di MSDS Resmi (Aturan RB-01)',
+                    explanation: `Sesuai Aturan Bisnis RB-01, SI-K3LAB melarang menyatakan aman pada pencampuran ${c1} dan ${c2} karena data kompatibilitas belum terverifikasi di basis data resmi. Wajib berkonsultasi dengan Laboran sebelum melakukan eksperimen.`,
+                    apd: ['Jas Laboratorium Tahan Kimia', 'Kacamata Google', 'Sarung Tangan Nitril', 'Wajib di Lemari Asam'],
+                    firstAid: 'Jika timbul asap, panas, atau bau menyengat, segera hentikan kegiatan, nyalakan Exhaust Fan, dan hubungi Laboran K3.'
+                };
+            }
+
+            // Escalate severity based on procedure type
+            let severity = matched.severity;
+            let prob = matched.prob;
+            let level = matched.level;
+            let extraNote = '';
+
+            if (proc === 'pemanasan' && level !== 'AMAN') {
+                prob = Math.min(5, prob + 1);
+                level = 'BAHAYA KRITIS';
+                extraNote = ' [ESKALASI PROSEDUR: Pemanasan mempercepat laju reaksi dan tekanan uap secara ekstrem!]';
+            } else if (proc === 'pencampuran' && level === 'BAHAYA KRITIS') {
+                extraNote = ' [LARANGAN KERAS: Dilarang mencampur langsung di meja praktikum terbuka!]';
+            } else if (proc === 'penyimpanan' && level !== 'AMAN') {
+                extraNote = ' [TATA KELOLA PENYIMPANAN: Simpan di lemari terpisah sesuai kelas bahaya GHS!]';
+            }
+
+            const totalScore = severity * prob;
+            renderChemicalResult(matched, level, severity, prob, totalScore, extraNote);
+
+            // Update Stats & Log
+            if (level === 'AMAN') statsCount.safe++;
+            else if (level === 'WASPADA') statsCount.warn++;
+            else statsCount.danger++;
+            updateDonutChart();
+
+            addAuditLog(currentRole, `Evaluasi Bahan: ${c1} + ${c2} [${proc}] (${matched.id})`, level);
+            showToast(`Hasil Evaluasi: ${level}`);
+        }
+
+        function renderChemicalResult(rule, level, sev, prob, score, extraNote) {
+            const banner = document.getElementById('chem-risk-banner');
+            const iconBox = document.getElementById('chem-risk-icon');
+            const badge = document.getElementById('chem-risk-badge');
+            const scoreEl = document.getElementById('chem-matrix-score');
+
+            document.getElementById('chem-rule-id').textContent = `Rule: ${rule.id}`;
+            document.getElementById('chem-risk-title').textContent = rule.title;
+            document.getElementById('chem-matrix-detail').textContent = `Severity ${sev} × Prob ${prob}`;
+            document.getElementById('chem-explanation').textContent = rule.explanation + extraNote;
+            document.getElementById('chem-first-aid').textContent = rule.firstAid;
+
+            const apdList = document.getElementById('chem-apd-list');
+            apdList.innerHTML = rule.apd.map(item =>
+                `<li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-ubhara-green"></i> ${item}</li>`
+            ).join('');
+
+            if (level === 'BAHAYA KRITIS') {
+                banner.className = 'rounded-2xl p-5 mb-6 bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all';
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center text-xl shrink-0 shadow';
+                iconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                badge.className = 'px-3 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-red-600 text-white';
+                scoreEl.className = 'font-display font-extrabold text-xl text-red-600';
+            } else if (level === 'WASPADA') {
+                banner.className = 'rounded-2xl p-5 mb-6 bg-orange-50 border border-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all';
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-ubhara-orange text-white flex items-center justify-center text-xl shrink-0 shadow';
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+                badge.className = 'px-3 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-ubhara-orange text-white';
+                scoreEl.className = 'font-display font-extrabold text-xl text-ubhara-orange';
+            } else {
+                banner.className = 'rounded-2xl p-5 mb-6 bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all';
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-ubhara-green text-white flex items-center justify-center text-xl shrink-0 shadow';
+                iconBox.innerHTML = '<i class="fa-solid fa-shield-check"></i>';
+                badge.className = 'px-3 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-ubhara-green text-white';
+                scoreEl.className = 'font-display font-extrabold text-xl text-ubhara-green';
+            }
+
+            badge.textContent = level;
+            scoreEl.textContent = `${score} / 25`;
+        }
+
+        function testUnknownRuleRB01() {
+            document.getElementById('chem1').value = 'Aseton';
+            document.getElementById('chem2').value = 'NH4OH';
+            document.getElementById('proc-type').value = 'pencampuran';
+            evaluateChemicals();
+        }
+
+        // ==================== MODUL 2: IoT SENSOR & 3-SECOND SMOOTHING ====================
+        function handleSensorInput() {
+            const gas = parseInt(document.getElementById('slider-gas').value, 10);
+            const temp = parseInt(document.getElementById('slider-temp').value, 10);
+            const hum = parseInt(document.getElementById('slider-hum').value, 10);
+
+            document.getElementById('val-gas').textContent = gas;
+            document.getElementById('slider-gas-label').textContent = gas;
+            document.getElementById('val-temp').textContent = temp;
+            document.getElementById('slider-temp-label').textContent = temp;
+            document.getElementById('val-hum').textContent = hum;
+            document.getElementById('slider-hum-label').textContent = hum;
+
+            const statusGas = document.getElementById('status-gas');
+            const cardGas = document.getElementById('card-gas');
+            if (gas > 300) {
+                statusGas.textContent = 'BAHAYA! Melampaui TLV (>300 PPM)';
+                statusGas.className = 'text-xs font-bold text-red-600 mt-2';
+                cardGas.className = 'bg-red-50/80 rounded-3xl p-5 border-2 border-red-400 shadow-card transition-all';
+            } else if (gas >= 200) {
+                statusGas.textContent = 'Waspada: Mendekati TLV 300 PPM';
+                statusGas.className = 'text-xs font-semibold text-ubhara-orange mt-2';
+                cardGas.className = 'bg-orange-50/60 rounded-3xl p-5 border border-orange-300 shadow-card transition-all';
+            } else {
+                statusGas.textContent = 'Normal (TLV < 300 PPM)';
+                statusGas.className = 'text-xs font-semibold text-ubhara-green mt-2';
+                cardGas.className = 'bg-white rounded-3xl p-5 border border-emerald-900/10 shadow-card transition-all';
+            }
+
+            const statusTemp = document.getElementById('status-temp');
+            const cardTemp = document.getElementById('card-temp');
+            if (temp > 45) {
+                statusTemp.textContent = 'BAHAYA! Suhu Kritis (>45°C)';
+                statusTemp.className = 'text-xs font-bold text-red-600 mt-2';
+                cardTemp.className = 'bg-red-50/80 rounded-3xl p-5 border-2 border-red-400 shadow-card transition-all';
+            } else {
+                statusTemp.textContent = 'Stabil (Batas < 45°C)';
+                statusTemp.className = 'text-xs font-semibold text-ubhara-green mt-2';
+                cardTemp.className = 'bg-white rounded-3xl p-5 border border-emerald-900/10 shadow-card transition-all';
+            }
+
+            evaluateSmoothingGuardrail(gas, temp);
+        }
+
+        function evaluateSmoothingGuardrail(gas, temp) {
+            const isExceeded = gas > 300 || temp > 45;
+            const box = document.getElementById('smoothing-box');
+            const icon = document.getElementById('smoothing-icon');
+            const title = document.getElementById('smoothing-title');
+            const desc = document.getElementById('smoothing-desc');
+            const counter = document.getElementById('smoothing-counter');
+
+            if (isExceeded) {
+                if (!smoothingInterval && consecutiveDangerSeconds < 3) {
+                    consecutiveDangerSeconds = 1;
+                    updateSmoothingUI();
+
+                    smoothingInterval = setInterval(() => {
+                        const currentGas = parseInt(document.getElementById('slider-gas').value, 10);
+                        const currentTemp = parseInt(document.getElementById('slider-temp').value, 10);
+
+                        if (currentGas > 300 || currentTemp > 45) {
+                            consecutiveDangerSeconds++;
+                            updateSmoothingUI();
+
+                            if (consecutiveDangerSeconds >= 3) {
+                                clearInterval(smoothingInterval);
+                                smoothingInterval = null;
+                                triggerEmergencyActuators(currentGas, currentTemp);
+                            }
+                        } else {
+                            // False spike filtered (<3 seconds)
+                            clearInterval(smoothingInterval);
+                            smoothingInterval = null;
+                            consecutiveDangerSeconds = 0;
+                            box.className = 'rounded-2xl p-4 bg-emerald-50 border border-emerald-300 flex items-center justify-between gap-3';
+                            icon.className = 'w-10 h-10 rounded-full bg-ubhara-green text-white flex items-center justify-center shrink-0';
+                            icon.innerHTML = '<i class="fa-solid fa-filter-circle-xmark"></i>';
+                            title.textContent = 'False Spike Filtered (RB-03)';
+                            desc.textContent = 'Lonjakan sinyal < 3 detik diabaikan untuk mencegah false alarm sirine.';
+                            counter.textContent = '0/3s';
+                            counter.className = 'font-display font-extrabold text-lg text-ubhara-green px-3 py-1 rounded-xl bg-white border border-emerald-200 shrink-0';
+                            addAuditLog('Agent Verifier', 'Signal spike 1 detik difilter (RB-03) — Sirine dicegah', 'WASPADA');
+                        }
+                    }, 1000);
+                }
+            } else {
+                if (smoothingInterval) {
+                    clearInterval(smoothingInterval);
+                    smoothingInterval = null;
+                }
+                consecutiveDangerSeconds = 0;
+                box.className = 'rounded-2xl p-4 bg-ubhara-surface border border-emerald-900/15 flex items-center justify-between gap-3';
+                icon.className = 'w-10 h-10 rounded-full bg-emerald-100 text-ubhara-green flex items-center justify-center shrink-0';
+                icon.innerHTML = '<i class="fa-solid fa-shield-check"></i>';
+                title.textContent = 'Filter Noise 3 Detik (RB-03): Stabil';
+                desc.textContent = 'Pembacaan sensor berada di bawah ambang batas TLV (300 PPM).';
+                counter.textContent = '0/3s';
+                counter.className = 'font-display font-extrabold text-lg text-slate-400 px-3 py-1 rounded-xl bg-white border border-slate-200 shrink-0';
+            }
+        }
+
+        function updateSmoothingUI() {
+            const box = document.getElementById('smoothing-box');
+            const icon = document.getElementById('smoothing-icon');
+            const title = document.getElementById('smoothing-title');
+            const desc = document.getElementById('smoothing-desc');
+            const counter = document.getElementById('smoothing-counter');
+
+            if (consecutiveDangerSeconds < 3) {
+                box.className = 'rounded-2xl p-4 bg-orange-50 border border-orange-300 flex items-center justify-between gap-3';
+                icon.className = 'w-10 h-10 rounded-full bg-ubhara-orange text-white flex items-center justify-center shrink-0 animate-spin';
+                icon.innerHTML = '<i class="fa-solid fa-spinner"></i>';
+                title.textContent = 'Memverifikasi Sinyal Bahaya (Smoothing 3 Detik)...';
+                desc.textContent = 'Menunggu pembacaan berturut-turut agar bebas noise.';
+                counter.textContent = `${consecutiveDangerSeconds}/3s`;
+                counter.className = 'font-display font-extrabold text-lg text-ubhara-orange px-3 py-1 rounded-xl bg-white border border-orange-300 shrink-0';
+            } else {
+                box.className = 'rounded-2xl p-4 bg-red-50 border border-red-300 flex items-center justify-between gap-3';
+                icon.className = 'w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0';
+                icon.innerHTML = '<i class="fa-solid fa-bolt"></i>';
+                title.textContent = 'Threshold Terkonfirmasi (3/3s)! Aktuator Dipicu';
+                desc.textContent = 'Exhaust Fan & Sirine Darurat diaktifkan otomatis oleh Agent.';
+                counter.textContent = '3/3s';
+                counter.className = 'font-display font-extrabold text-lg text-red-600 px-3 py-1 rounded-xl bg-white border border-red-300 shrink-0';
+            }
+        }
+
+        function triggerEmergencyActuators(gas, temp) {
+            setActuatorState('fan', true);
+            setActuatorState('siren', true);
+            playSirenSound();
+
+            const navBadge = document.getElementById('nav-system-badge');
+            navBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white animate-pulse';
+            navBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-white"></span> DARURAT AKTIF';
+
+            statsCount.danger++;
+            updateDonutChart();
+
+            addAuditLog('Agent Actuator', `Auto-Trigger Fan & Sirine (Gas: ${gas} PPM, Suhu: ${temp}°C)`, 'BAHAYA KRITIS');
+            showToast('DARURAT: Kebocoran Gas/Suhu Tinggi! Aktuator menyala otomatis.');
+
+            if (gas > 450 && temp > 55) {
+                openEmergencyModal();
+            }
+        }
+
+        function setActuatorState(type, state) {
+            if (type === 'fan') {
+                fanActive = state;
+                const fanIcon = document.getElementById('fan-icon');
+                const fanText = document.getElementById('fan-status-text');
+                if (state) {
+                    fanIcon.classList.add('fan-spinning', 'text-ubhara-gold');
+                    fanText.textContent = 'Status: AKTIF MENYEDOT UDARA (ON)';
+                    fanText.className = 'text-xs font-bold text-ubhara-gold mt-0.5';
+                } else {
+                    fanIcon.classList.remove('fan-spinning', 'text-ubhara-gold');
+                    fanText.textContent = 'Status: STANDBY (OFF)';
+                    fanText.className = 'text-xs text-emerald-200/80 mt-0.5';
+                }
+            } else if (type === 'siren') {
+                sirenActive = state;
+                const sirenBox = document.getElementById('siren-badge-box');
+                const sirenText = document.getElementById('siren-status-text');
+                if (state) {
+                    sirenBox.classList.add('siren-active', 'text-white');
+                    sirenText.textContent = 'Status: ALARM BERBUNYI (ON)';
+                    sirenText.className = 'text-xs font-bold text-red-400 mt-0.5';
+                } else {
+                    sirenBox.classList.remove('siren-active', 'text-white');
+                    sirenText.textContent = 'Status: STANDBY (OFF)';
+                    sirenText.className = 'text-xs text-emerald-200/80 mt-0.5';
+                }
+            }
+        }
+
+        function manualOverrideActuator(type) {
+            if (currentRole === 'Praktikan') {
+                showToast('Ditolak RBAC: Praktikan tidak memiliki izin override aktuator!');
+                addAuditLog('Praktikan', `Percobaan override ${type} ditolak kebijakan RBAC`, 'BAHAYA');
+                return;
+            }
+            if (type === 'fan') {
+                setActuatorState('fan', !fanActive);
+                addAuditLog(currentRole, `Manual Override Exhaust Fan -> ${fanActive ? 'ON' : 'OFF'}`, 'WASPADA');
+            } else {
+                setActuatorState('siren', !sirenActive);
+                if (sirenActive) playSirenSound();
+                addAuditLog(currentRole, `Manual Override Sirine -> ${sirenActive ? 'ON' : 'OFF'}`, 'WASPADA');
+            }
+        }
+
+        function resetAllActuators() {
+            if (simulationTimer) clearInterval(simulationTimer);
+            if (smoothingInterval) clearInterval(smoothingInterval);
+            smoothingInterval = null;
+            consecutiveDangerSeconds = 0;
+
+            document.getElementById('slider-gas').value = 85;
+            document.getElementById('slider-temp').value = 26;
+            document.getElementById('slider-hum').value = 56;
+            handleSensorInput();
+
+            setActuatorState('fan', false);
+            setActuatorState('siren', false);
+
+            const navBadge = document.getElementById('nav-system-badge');
+            navBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-ubhara-green border border-emerald-200';
+            navBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-ubhara-emerald animate-pulse"></span> Sistem Siaga';
+
+            addAuditLog(currentRole, 'Reset kondisi sensor & aktuator ke status normal', 'AMAN');
+            showToast('Sistem dikembalikan ke kondisi normal.');
+        }
+
+        // Preset IoT Simulations
+        function runIoTScenario(mode) {
+            if (simulationTimer) clearInterval(simulationTimer);
+
+            if (mode === 'normal') {
+                resetAllActuators();
+            } else if (mode === 'spike') {
+                showToast('Uji Spike Noise 1 Detik dimulai...');
+                document.getElementById('slider-gas').value = 390;
+                handleSensorInput();
+                setTimeout(() => {
+                    document.getElementById('slider-gas').value = 90;
+                    handleSensorInput();
+                }, 1300);
+            } else if (mode === 'leak') {
+                showToast('Simulasi Kebocoran Gas Bertahap (>300 PPM)...');
+                let current = 180;
+                simulationTimer = setInterval(() => {
+                    current += 45;
+                    document.getElementById('slider-gas').value = Math.min(440, current);
+                    handleSensorInput();
+                    if (current >= 440) clearInterval(simulationTimer);
+                }, 700);
+            } else if (mode === 'critical') {
+                showToast('Simulasi Insiden Skala Besar (Gas Peletus + Suhu Tinggi)...');
+                document.getElementById('slider-gas').value = 540;
+                document.getElementById('slider-temp').value = 68;
+                handleSensorInput();
+            }
+        }
+
+        // Web Audio API Siren Synthesizer
+        function toggleAudioAlarm() {
+            audioEnabled = !audioEnabled;
+            const icon = document.getElementById('audio-icon');
+            const label = document.getElementById('audio-label');
+            if (audioEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-ubhara-green';
+                label.textContent = 'Suara Sirine: Aktif';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+                label.textContent = 'Suara Sirine: Senyap';
+            }
+        }
+
+        function playSirenSound() {
+            if (!audioEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(880, audioCtx.currentTime + 0.45);
+                osc.frequency.linearRampToValueAtTime(520, audioCtx.currentTime + 0.9);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.95);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.95);
+            } catch (e) {}
+        }
+
+        // ==================== FIRST-AID TABS ====================
+        function selectFirstAid(key) {
+            document.querySelectorAll('.fa-tab').forEach(tab => {
+                tab.className = 'fa-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-50 text-ubhara-dark hover:bg-emerald-100 transition';
+            });
+            const active = document.getElementById(`fa-tab-${key}`);
+            active.className = 'fa-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-ubhara-green text-white shadow transition';
+
+            const data = FIRST_AID_DB[key];
+            document.getElementById('fa-badge').textContent = data.badge;
+            document.getElementById('fa-code').textContent = data.code;
+            document.getElementById('fa-title').textContent = data.title;
+            document.getElementById('fa-steps').innerHTML = data.steps.map(s => `<li>${s}</li>`).join('');
+        }
+
+        // ==================== DONUT CHART & AUDIT LOG ====================
+        let safetyChart = null;
+        function initDonutChart() {
+            const ctx = document.getElementById('safetyDonutChart').getContext('2d');
+            safetyChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Aman', 'Terkendali', 'Waspada', 'Bahaya Kritis'],
+                    datasets: [{
+                        data: [statsCount.safe, statsCount.controlled, statsCount.warn, statsCount.danger],
+                        backgroundColor: ['#0B6E3B', '#138A4B', '#F5B800', '#EF4444'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    cutout: '72%',
+                    plugins: { legend: { display: false } },
+                    responsive: true,
+                    maintainAspectRatio: true
+                }
+            });
+        }
+
+        function updateDonutChart() {
+            if (!safetyChart) return;
+            safetyChart.data.datasets[0].data = [statsCount.safe, statsCount.controlled, statsCount.warn, statsCount.danger];
+            safetyChart.update();
+
+            document.getElementById('stat-safe').textContent = statsCount.safe;
+            document.getElementById('stat-controlled').textContent = statsCount.controlled;
+            document.getElementById('stat-warn').textContent = statsCount.warn;
+            document.getElementById('stat-danger').textContent = statsCount.danger;
+
+            const total = statsCount.safe + statsCount.controlled + statsCount.warn + statsCount.danger;
+            const compliance = Math.round(((statsCount.safe + statsCount.controlled) / total) * 100);
+            document.getElementById('donut-center-val').textContent = `${compliance}%`;
+        }
+
+        function renderAuditLogs() {
+            const filterVal = document.getElementById('audit-filter').value;
+            const tbody = document.getElementById('audit-log-tbody');
+
+            const filtered = auditLogs.filter(log => {
+                if (filterVal === 'ALL') return true;
+                return log.status.includes(filterVal);
+            });
+
+            tbody.innerHTML = filtered.map(log => {
+                let badgeClass = 'bg-slate-100 text-slate-700';
+                if (log.status.includes('BAHAYA')) {
+                    badgeClass = 'bg-red-100 text-red-700';
+                } else if (log.status.includes('WASPADA')) {
+                    badgeClass = 'bg-orange-100 text-ubhara-orange';
+                } else if (log.status.includes('AMAN')) {
+                    badgeClass = 'bg-emerald-100 text-ubhara-green';
+                }
+
+                return `
+                    <tr class="hover:bg-ubhara-surface transition">
+                        <td class="py-3 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">${log.time}</td>
+                        <td class="py-3 px-4 font-bold text-ubhara-dark whitespace-nowrap">${log.actor}</td>
+                        <td class="py-3 px-4 text-slate-700">${log.event}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${badgeClass}">${log.status}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function addAuditLog(actor, event, status) {
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+            auditLogs.unshift({ time: timeStr, actor, event, status });
+            if (auditLogs.length > 40) auditLogs.pop();
+            renderAuditLogs();
+        }
+
+        function exportAuditCSV() {
+            const header = 'Timestamp,Actor,Event,Status\n';
+            const rows = auditLogs.map(l => `"${l.time}","${l.actor}","${l.event}","${l.status}"`).join('\n');
+            const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'si-k3lab_ubharajaya_audit_logs.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Audit log berhasil diekspor ke CSV.');
+        }
+
+        // ==================== MODALS & TOAST HELPERS ====================
+        function openEmergencyModal() {
+            const m = document.getElementById('emergency-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            addAuditLog(currentRole, 'Membuka Panel Rute Evakuasi Gedung Ubhara Jaya', 'BAHAYA');
+        }
+        function closeEmergencyModal() {
+            const m = document.getElementById('emergency-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function toggleKBModal() {
+            const m = document.getElementById('kb-modal');
+            if (m.classList.contains('hidden')) {
+                const container = document.getElementById('kb-list-container');
+                container.innerHTML = MSDS_RULES.map(r => `
+                    <div class="p-3.5 rounded-2xl bg-ubhara-surface border border-emerald-900/15">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-mono font-bold text-ubhara-dark">${r.id} (${r.pair.join(' + ')})</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-ubhara-green text-white">${r.level}</span>
+                        </div>
+                        <p class="text-slate-600">${r.explanation}</p>
+                    </div>
+                `).join('');
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+            } else {
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            }
+        }
+
+        function openFeedbackModal() {
+            const m = document.getElementById('feedback-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeFeedbackModal() {
+            const m = document.getElementById('feedback-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function submitFeedback(e) {
+            e.preventDefault();
+            const cat = document.getElementById('fb-category').value;
+            const note = document.getElementById('fb-note').value;
+            addAuditLog(currentRole, `Laporan K3 [${cat}]: ${note}`, 'WASPADA');
+            document.getElementById('fb-note').value = '';
+            closeFeedbackModal();
+            showToast('Laporan K3 berhasil dicatat ke Audit Log.');
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            box.classList.remove('opacity-0');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('opacity-0');
+            }, 3200);
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initDonutChart();
+            renderAuditLogs();
+        });
+    </script>
+</body>
+</html>

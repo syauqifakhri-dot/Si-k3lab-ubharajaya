@@ -1,0 +1,57 @@
+/* Custom Animations & Utility Styling */
+@keyframes spin-fan {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.fan-spinning {
+    animation: spin-fan 0.65s linear infinite;
+}
+
+@keyframes siren-flash {
+    0%, 100% {
+        background-color: #EF4444;
+        box-shadow: 0 0 22px rgba(239, 68, 68, 0.85);
+        transform: scale(1.04);
+    }
+    50% {
+        background-color: #991B1B;
+        box-shadow: 0 0 6px rgba(239, 68, 68, 0.35);
+        transform: scale(0.97);
+    }
+}
+.siren-active {
+    animation: siren-flash 0.55s ease-in-out infinite;
+}
+
+/* Hide scrollbar for clean mobile carousel */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Range Slider Custom Styling (Ubhara Green) */
+input[type=range] {
+    -webkit-appearance: none;
+    background: transparent;
+}
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 22px;
+    width: 22px;
+    border-radius: 9999px;
+    background: #0B6E3B;
+    border: 3px solid #ffffff;
+    box-shadow: 0 2px 8px rgba(7, 46, 26, 0.4);
+    cursor: pointer;
+    margin-top: -8px;
+}
+input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 6px;
+    cursor: pointer;
+    background: #D1E5D9;
+    border-radius: 9999px;
+}
